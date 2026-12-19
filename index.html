@@ -4,189 +4,273 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DIROL</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;800&display=swap" rel="stylesheet">
+<title>DIROL ADMIN</title>
 <style>
-:root {
-  --bg:#8ace00;
-  --surface:#a6e22e;
-  --text:#0a0a0a;
-}
-* { box-sizing:border-box; }
-body {
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:'Unbounded',sans-serif;
-}
-header {
-  padding:25px 6%;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  border-bottom:2px solid #111;
-}
-.logo {
-  font-size:30px;
-  font-weight:800;
-  animation:pulse 2s infinite;
-}
-@keyframes pulse {
-  0%,100% { transform:scale(1); filter:drop-shadow(0 0 2px #eaff00); }
-  50% { transform:scale(1.07); filter:drop-shadow(0 0 12px #eaff00); }
-}
-.wrap {
-  width:88%;
-  max-width:1100px;
-  margin:auto;
-}
-section { padding:55px 0; }
-h1 { font-size:clamp(35px,8vw,75px); }
-h2 { font-size:25px; }
-.grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
-  gap:20px;
-}
-.card {
-  background:var(--surface);
-  border:2px solid #111;
-  border-radius:18px;
-  padding:20px;
-  overflow:hidden;
-}
-.card h3 { font-size:19px; }
-.card p {
-  font-family:Arial,sans-serif;
-  font-size:17px;
-  line-height:1.6;
-}
-.card img {
-  width:100%;
-  max-height:400px;
-  object-fit:cover;
-  border-radius:12px;
-}
-.chip {
-  font-size:10px;
-  font-weight:800;
-  letter-spacing:2px;
-}
-time {
-  font-size:11px;
-  opacity:.65;
-}
-#newsStatus {
-  font-size:13px;
-  margin-bottom:18px;
-}
-footer {
-  padding:30px 6%;
-  border-top:2px solid #111;
-  font-size:12px;
-}
-@media(max-width:600px) {
-  header { padding:20px 6%; }
-  section { padding:35px 0; }
-}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#8ace00;color:#101010;font-family:Arial,sans-serif}
+main{max-width:650px;margin:25px auto}
+h1{font-size:30px;font-weight:900}
+section{background:#a6e22e;border:2px solid #111;border-radius:18px;padding:20px;margin:18px 0}
+input,textarea{width:100%;padding:14px;margin:8px 0;border:1px solid #111;border-radius:9px;font-size:16px;background:#fff;color:#111}
+textarea{min-height:120px}
+button{padding:14px 18px;border:2px solid #111;border-radius:9px;background:#111;color:#dfff00;font-weight:bold;font-size:15px;margin:7px 0;cursor:pointer}
+button:disabled{opacity:.5}
+.secondary{background:#fff;color:#111}
+#status{font-weight:bold;overflow-wrap:anywhere}
+.item{background:#fff;padding:12px;border-radius:10px;margin:12px 0}
+.item img{width:100%;max-height:240px;object-fit:cover;border-radius:8px}
+.hidden{display:none}
 </style>
 </head>
 <body>
+<main>
+<h1>DIROL ADMIN</h1>
 
-<header>
-  <div class="logo">DIROL</div>
-  <div>MEDIA / 2026</div>
-</header>
+<section id="login">
+<h2>Вход администратора</h2>
+<input id="email" type="email"
+value="btavler.000@gmail.com">
+<button id="sendBtn">Получить ссылку для входа</button>
+</section>
+
+<div id="panel" class="hidden">
 
 <section>
-  <div class="wrap">
-    <h1>ТВОЯ<br>ТЕРРИТОРИЯ.</h1>
-    <p>Новости, фотографии и всё самое интересное.</p>
-  </div>
+<button class="secondary" id="logoutBtn">Выйти</button>
+<h2>Добавить новость</h2>
+<input id="title" placeholder="Заголовок новости">
+<textarea id="body" placeholder="Текст новости"></textarea>
+<label>Фотография новости</label>
+<input id="newsPhoto" type="file" accept="image/*">
+<button id="newsBtn">Опубликовать новость</button>
 </section>
 
-<section id="news">
-  <div class="wrap">
-    <h2>НОВОСТИ НЕДЕЛИ</h2>
-    <div id="newsStatus">Загружаем публикации...</div>
-    <div class="grid" id="newsList"></div>
-  </div>
+<section>
+<h2>Добавить фотографии</h2>
+<p>Можно выбрать сразу несколько фотографий.</p>
+<input id="photos" type="file" accept="image/*" multiple>
+<div id="photoCount"></div>
+<button id="photoBtn">Опубликовать фотографии</button>
 </section>
 
-<footer>
-  DIROL — PERSONAL MEDIA
-</footer>
+<section>
+<h2>Опубликованные новости</h2>
+<div id="newsList"></div>
+</section>
+
+<section>
+<h2>Опубликованные фотографии</h2>
+<div id="photoList"></div>
+</section>
+
+</div>
+
+<p id="status">Загрузка...</p>
+</main>
 
 <script type="module">
-import { createClient } from
+import {createClient} from
 'https://esm.sh/@supabase/supabase-js@2';
 
-const db = createClient(
-  'https://tkvyeujxwsnavdpaemqh.supabase.co',
-  'sb_publishable_UcaXddeeqcHbJpiDrgtXnA_7gW_wART'
-);
+const URL='https://tkvyeujxwsnavdpaemqh.supabase.co';
+const KEY='sb_publishable_UcaXddeeqcHbJpiDrgtXnA_7gW_wART';
+const ADMIN='btavler.000@gmail.com';
 
-const list = document.getElementById('newsList');
-const status = document.getElementById('newsStatus');
+const db=createClient(URL,KEY);
+const $=id=>document.getElementById(id);
+const msg=t=>$('status').textContent=t;
 
-async function loadNews() {
-  status.textContent = 'Загружаем публикации...';
-  list.replaceChildren();
-
-  const { data, error } = await db
-    .from('news')
-    .select('id,title,body,image_url,created_at')
-    .order('created_at', { ascending:false });
-
-  if (error) {
-    status.textContent = 'Не удалось загрузить новости: ' + error.message;
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    status.textContent = 'Пока публикаций нет.';
-    return;
-  }
-
-  status.textContent = 'Последние публикации';
-
-  data.forEach(news => {
-    const card = document.createElement('article');
-    card.className = 'card';
-
-    const chip = document.createElement('div');
-    chip.className = 'chip';
-    chip.textContent = 'DIROL / NEWS';
-
-    const title = document.createElement('h3');
-    title.textContent = news.title;
-
-    card.append(chip, title);
-
-    if (news.image_url) {
-      const img = document.createElement('img');
-      img.src = news.image_url;
-      img.alt = news.title;
-      img.loading = 'lazy';
-      card.append(img);
-    }
-
-    const body = document.createElement('p');
-    body.textContent = news.body;
-    card.append(body);
-
-    const date = document.createElement('time');
-    date.textContent = new Date(news.created_at)
-      .toLocaleDateString('ru-RU');
-    card.append(date);
-
-    list.append(card);
-  });
+function safeName(name){
+ return name.replace(/[^a-zA-Z0-9._-]/g,'_');
 }
 
-loadNews();
-</script>
+async function uploadPhoto(file){
+ const path=Date.now()+'-'+Math.random().toString(36).slice(2)+'-'+safeName(file.name);
+ const {error}=await db.storage.from('news-images')
+ .upload(path,file,{contentType:file.type,upsert:false});
+ if(error) throw error;
 
+ const {data}=db.storage.from('news-images').getPublicUrl(path);
+ return {url:data.publicUrl,path};
+}
+
+async function loadNews(){
+ const {data,error}=await db.from('news')
+ .select('*').order('created_at',{ascending:false});
+ if(error){msg(error.message);return;}
+
+ $('newsList').replaceChildren();
+
+ (data||[]).forEach(n=>{
+  const item=document.createElement('div');
+  item.className='item';
+  const h=document.createElement('b');
+  h.textContent=n.title;
+  const p=document.createElement('p');
+  p.textContent=n.body;
+  item.append(h,p);
+
+  if(n.image_url){
+   const img=document.createElement('img');
+   img.src=n.image_url;
+   item.append(img);
+  }
+
+  const del=document.createElement('button');
+  del.textContent='Удалить новость';
+  del.onclick=async()=>{
+   if(!confirm('Удалить новость?'))return;
+   const {error}=await db.from('news').delete().eq('id',n.id);
+   if(error){msg(error.message);return;}
+   loadNews();
+  };
+  item.append(del);
+  $('newsList').append(item);
+ });
+}
+
+async function loadPhotos(){
+ const {data,error}=await db.from('photos')
+ .select('*').order('created_at',{ascending:false});
+ if(error){msg(error.message);return;}
+
+ $('photoList').replaceChildren();
+
+ (data||[]).forEach(photo=>{
+  const item=document.createElement('div');
+  item.className='item';
+  const img=document.createElement('img');
+  img.src=photo.image_url;
+
+  const del=document.createElement('button');
+  del.textContent='Удалить фотографию';
+  del.onclick=async()=>{
+   if(!confirm('Удалить фотографию?'))return;
+   const {error:dbError}=await db.from('photos')
+    .delete().eq('id',photo.id);
+   if(dbError){msg(dbError.message);return;}
+
+   const {error:storageError}=await db.storage
+    .from('news-images').remove([photo.storage_path]);
+
+   if(storageError){msg(storageError.message);return;}
+   loadPhotos();
+  };
+
+  item.append(img,del);
+  $('photoList').append(item);
+ });
+}
+
+$('photos').addEventListener('change',()=>{
+ $('photoCount').textContent=
+ 'Выбрано фотографий: '+$('photos').files.length;
+});
+
+$('sendBtn').onclick=async()=>{
+ const email=$('email').value.trim().toLowerCase();
+ if(email!==ADMIN){msg('Неверный email.');return;}
+
+ msg('Отправляем письмо...');
+ const {error}=await db.auth.signInWithOtp({
+  email,
+  options:{
+   shouldCreateUser:false,
+   emailRedirectTo:
+   'https://rhyy6my7t9-collab.github.io/Dirol/admin.html'
+  }
+ });
+ msg(error?error.message:'Письмо отправлено. Проверь почту.');
+};
+
+$('logoutBtn').onclick=async()=>{
+ await db.auth.signOut();
+ location.reload();
+};
+
+$('newsBtn').onclick=async()=>{
+ const title=$('title').value.trim();
+ const body=$('body').value.trim();
+ const file=$('newsPhoto').files[0];
+
+ if(!title||!body){msg('Заполни заголовок и текст.');return;}
+
+ $('newsBtn').disabled=true;
+ try{
+  let image_url=null;
+  if(file){
+   const uploaded=await uploadPhoto(file);
+   image_url=uploaded.url;
+  }
+
+  const {error}=await db.from('news').insert({
+   title,body,image_url
+  });
+  if(error)throw error;
+
+  $('title').value='';
+  $('body').value='';
+  $('newsPhoto').value='';
+  msg('Новость опубликована!');
+  await loadNews();
+ }catch(e){msg('Ошибка: '+e.message);}
+ finally{$('newsBtn').disabled=false;}
+};
+
+$('photoBtn').onclick=async()=>{
+ const files=Array.from($('photos').files);
+ if(!files.length){msg('Выбери фотографии.');return;}
+
+ $('photoBtn').disabled=true;
+ let success=0;
+
+ try{
+  for(const file of files){
+   const uploaded=await uploadPhoto(file);
+   const {error}=await db.from('photos').insert({
+    image_url:uploaded.url,
+    storage_path:uploaded.path
+   });
+   if(error)throw error;
+   success++;
+   msg('Загружено: '+success+' из '+files.length);
+  }
+
+  $('photos').value='';
+  $('photoCount').textContent='';
+  msg('Опубликовано фотографий: '+success);
+  await loadPhotos();
+ }catch(e){
+  msg('Ошибка после '+success+' фото: '+e.message);
+ }finally{
+  $('photoBtn').disabled=false;
+ }
+};
+
+async function init(){
+ const {data:{session}}=await db.auth.getSession();
+ if(session?.user?.email?.toLowerCase()===ADMIN){
+  $('login').classList.add('hidden');
+  $('panel').classList.remove('hidden');
+  await loadNews();
+  await loadPhotos();
+ }else{
+  $('login').classList.remove('hidden');
+  $('panel').classList.add('hidden');
+  msg('Войди по ссылке из письма администратора.');
+ }
+}
+
+db.auth.onAuthStateChange((_event,session)=>{
+ if(session?.user?.email?.toLowerCase()===ADMIN){
+  $('login').classList.add('hidden');
+  $('panel').classList.remove('hidden');
+  loadNews();
+  loadPhotos();
+ }
+});
+
+init();
+</script>
 </body>
 </html>
