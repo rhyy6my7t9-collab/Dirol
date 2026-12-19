@@ -13,96 +13,218 @@ h1{color:#caff00}
 input,textarea,button{width:100%;padding:14px;margin:8px 0;border-radius:8px;font-size:16px}
 input,textarea{background:#222;color:white;border:1px solid #444}
 textarea{min-height:120px}
-button{background:#caff00;color:#111;border:0;font-weight:bold}
+button{background:#caff00;color:#111;border:0;font-weight:bold;cursor:pointer}
 .secondary{background:#333;color:white}
 .news{background:#222;padding:15px;margin:12px 0;border-radius:10px}
 .news img{max-width:100%;border-radius:8px}
 .news button{background:#a33;color:white}
 .hidden{display:none}
-#status{color:#caff00}
+#status{color:#caff00;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>DIROL ADMIN</h1>
+
 <section id="login">
 <h2>Вход в панель</h2>
-<input id="email" type="email" value="btavler.000@gmail.com">
-<input id="password" type="password" placeholder="Пароль Supabase">
-<button id="loginBtn">Войти</button>
-<button class="secondary" id="resetBtn">Задать или восстановить пароль</button>
+<input id="email" type="email" value="btavler.000@gmail.com" autocomplete="username">
+<input id="password" type="password" placeholder="Пароль Supabase" autocomplete="current-password">
+<button id="loginBtn" type="button">Войти</button>
+<button class="secondary" id="resetBtn" type="button">Задать или восстановить пароль</button>
 </section>
+
+<section id="newPassword" class="hidden">
+<h2>Новый пароль</h2>
+<input id="newPass" type="password" placeholder="Введи новый пароль">
+<button id="savePassBtn" type="button">Сохранить пароль</button>
+</section>
+
 <section id="panel" class="hidden">
-<button class="secondary" id="logoutBtn">Выйти</button>
+<button class="secondary" id="logoutBtn" type="button">Выйти</button>
 <h2>Добавить новость</h2>
 <input id="title" placeholder="Заголовок">
 <textarea id="body" placeholder="Текст новости"></textarea>
 <input id="photo" type="file" accept="image/*">
-<button id="addBtn">Опубликовать новость</button>
+<button id="addBtn" type="button">Опубликовать новость</button>
 <h2>Новости</h2>
 <div id="newsList"></div>
 </section>
-<p id="status"></p>
+
+<p id="status">Загрузка панели…</p>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const URL='https://tkvyeujxwsnavdpaemqh.supabase.co';
-const KEY='sb_publishable_UcaXddeeqcHbJpiDrgtXnA';
-const ADMIN='btavler.000@gmail.com';
-const db=window.supabase.createClient(URL,KEY);
-const $=id=>document.getElementById(id);
-function msg(t){$('status').textContent=t}
-function show(on){$('login').classList.toggle('hidden',on);$('panel').classList.toggle('hidden',!on)}
-async function check(){
- const {data:{session}}=await db.auth.getSession();
- if(session&&session.user.email===ADMIN){show(true);load()}
- else{show(false)}
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const SUPABASE_URL = 'https://tkvyeujxwsnavdpaemqh.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_UcaXddeeqcHbJpiDrgtXnA';
+const ADMIN_EMAIL = 'btavler.000@gmail.com';
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+
+function msg(text){ $('status').textContent = text; }
+
+function show(section){
+  $('login').classList.toggle('hidden', section !== 'login');
+  $('newPassword').classList.toggle('hidden', section !== 'newPassword');
+  $('panel').classList.toggle('hidden', section !== 'panel');
 }
-$('loginBtn').onclick=async()=>{
- msg('Входим...');
- const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
- if(error){msg(error.message);return}
- if(data.user.email!==ADMIN){await db.auth.signOut();msg('Нет доступа');return}
- show(true);load();msg('Вход выполнен');
-};
-$('resetBtn').onclick=async()=>{
- msg('Отправляем письмо...');
- const {error}=await db.auth.resetPasswordForEmail($('email').value.trim(),{redirectTo:location.href});
- msg(error?error.message:'Проверь почту: письмо для восстановления отправлено.');
-};
-$('logoutBtn').onclick=async()=>{await db.auth.signOut();show(false);msg('Вы вышли')};
-async function load(){
- const {data,error}=await db.from('news').select('*').order('created_at',{ascending:false});
- $('newsList').textContent='';
- if(error){msg(error.message);return}
- if(!data.length){$('newsList').textContent='Новостей пока нет';return}
- data.forEach(n=>{
-  const card=document.createElement('div');card.className='news';
-  const h=document.createElement('h3');h.textContent=n.title;
-  const p=document.createElement('p');p.textContent=n.body;card.append(h,p);
-  if(n.image_url){const im=document.createElement('img');im.src=n.image_url;card.append(im)}
-  const b=document.createElement('button');b.textContent='Удалить';
-  b.onclick=async()=>{const {error}=await db.from('news').delete().eq('id',n.id);msg(error?error.message:'Удалено');load()};
-  card.append(b);$('newsList').append(card);
- });
+
+async function checkSession(){
+  try{
+    const {data,error} = await db.auth.getSession();
+    if(error) throw error;
+    if(data.session && data.session.user.email === ADMIN_EMAIL){
+      show('panel');
+      await loadNews();
+    }else{
+      show('login');
+    }
+    msg('Панель готова.');
+  }catch(error){
+    show('login');
+    msg('Ошибка подключения: ' + error.message);
+  }
 }
-$('addBtn').onclick=async()=>{
- const title=$('title').value.trim(),body=$('body').value.trim(),file=$('photo').files[0];
- if(!title||!body){msg('Заполни заголовок и текст');return}
- msg('Публикуем...');
- let image_url=null;
- if(file){
-  const path=Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-  const {error}=await db.storage.from('news-images').upload(path,file);
-  if(error){msg(error.message);return}
-  image_url=db.storage.from('news-images').getPublicUrl(path).data.publicUrl;
- }
- const {error}=await db.from('news').insert({title,body,image_url});
- if(error){msg(error.message);return}
- $('title').value='';$('body').value='';$('photo').value='';
- msg('Новость опубликована');load();
-};
-check();
+
+$('loginBtn').addEventListener('click',async()=>{
+  msg('Входим...');
+  try{
+    const {data,error} = await db.auth.signInWithPassword({
+      email:$('email').value.trim(),
+      password:$('password').value
+    });
+    if(error) throw error;
+    if(data.user.email !== ADMIN_EMAIL){
+      await db.auth.signOut();
+      throw new Error('Нет доступа к панели.');
+    }
+    show('panel');
+    msg('Вход выполнен.');
+    await loadNews();
+  }catch(error){
+    msg('Ошибка входа: ' + error.message);
+  }
+});
+
+$('resetBtn').addEventListener('click',async()=>{
+  const email = $('email').value.trim();
+  if(!email){msg('Введи электронную почту.');return;}
+  msg('Отправляем письмо...');
+  try{
+    const {error} = await db.auth.resetPasswordForEmail(email,{
+      redirectTo:location.origin + location.pathname
+    });
+    if(error) throw error;
+    msg('Письмо отправлено. Проверь почту и папку Спам.');
+  }catch(error){
+    msg('Ошибка: ' + error.message);
+  }
+});
+
+db.auth.onAuthStateChange((event,session)=>{
+  if(event === 'PASSWORD_RECOVERY'){
+    show('newPassword');
+    msg('Введи новый пароль.');
+  }else if(session && session.user.email === ADMIN_EMAIL){
+    show('panel');
+  }
+});
+
+$('savePassBtn').addEventListener('click',async()=>{
+  const password = $('newPass').value;
+  if(password.length < 8){
+    msg('Пароль должен содержать минимум 8 символов.');
+    return;
+  }
+  msg('Сохраняем пароль...');
+  try{
+    const {error} = await db.auth.updateUser({password});
+    if(error) throw error;
+    $('newPass').value = '';
+    show('panel');
+    msg('Пароль сохранён.');
+    await loadNews();
+  }catch(error){
+    msg('Ошибка: ' + error.message);
+  }
+});
+
+$('logoutBtn').addEventListener('click',async()=>{
+  const {error} = await db.auth.signOut();
+  show('login');
+  msg(error ? error.message : 'Вы вышли.');
+});
+
+async function loadNews(){
+  const {data,error} = await db.from('news')
+    .select('*').order('created_at',{ascending:false});
+  $('newsList').textContent = '';
+  if(error){msg(error.message);return;}
+  if(!data || !data.length){
+    $('newsList').textContent = 'Новостей пока нет.';
+    return;
+  }
+  data.forEach(item=>{
+    const card = document.createElement('div');
+    card.className = 'news';
+    const heading = document.createElement('h3');
+    heading.textContent = item.title;
+    const paragraph = document.createElement('p');
+    paragraph.textContent = item.body;
+    card.append(heading,paragraph);
+    if(item.image_url){
+      const image = document.createElement('img');
+      image.src = item.image_url;
+      card.append(image);
+    }
+    const remove = document.createElement('button');
+    remove.textContent = 'Удалить';
+    remove.type = 'button';
+    remove.addEventListener('click',async()=>{
+      if(!confirm('Удалить новость?')) return;
+      const {error} = await db.from('news').delete().eq('id',item.id);
+      if(error){msg(error.message);return;}
+      msg('Новость удалена.');
+      await loadNews();
+    });
+    card.append(remove);
+    $('newsList').append(card);
+  });
+}
+
+$('addBtn').addEventListener('click',async()=>{
+  const title = $('title').value.trim();
+  const body = $('body').value.trim();
+  const file = $('photo').files[0];
+  if(!title || !body){
+    msg('Заполни заголовок и текст.');
+    return;
+  }
+  msg('Публикуем...');
+  try{
+    let image_url = null;
+    if(file){
+      const name = file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+      const path = Date.now() + '-' + name;
+      const {error} = await db.storage.from('news-images').upload(path,file);
+      if(error) throw error;
+      image_url = db.storage.from('news-images').getPublicUrl(path).data.publicUrl;
+    }
+    const {error} = await db.from('news').insert({title,body,image_url});
+    if(error) throw error;
+    $('title').value = '';
+    $('body').value = '';
+    $('photo').value = '';
+    msg('Новость опубликована.');
+    await loadNews();
+  }catch(error){
+    msg('Ошибка публикации: ' + error.message);
+  }
+});
+
+checkSession();
 </script>
 </body>
 </html>
