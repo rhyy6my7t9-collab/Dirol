@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DIROL ADMIN</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif;padding:20px}
+header{font-size:30px;font-weight:900;margin-bottom:30px}
+header span{color:#c8ff00}
+h2{color:#c8ff00}
+.panel{background:#191919;padding:20px;border-radius:15px;margin-bottom:20px}
+input,textarea{width:100%;padding:13px;margin:8px 0;background:#080808;color:white;border:1px solid #444;border-radius:8px}
+textarea{height:100px}
+button{background:#c8ff00;color:black;padding:13px;border:0;border-radius:8px;font-weight:bold;margin:5px 0}
+.news{border-top:1px solid #444;padding:15px 0}
+.news img{max-width:100%;display:block;margin-top:10px;border-radius:10px}
+</style>
+</head>
+<body>
+<header>DI<span>ROL</span> ADMIN</header>
+
+<div class="panel">
+<h2>Добавить новость</h2>
+<input id="title" placeholder="Заголовок новости">
+<textarea id="body" placeholder="Текст новости"></textarea>
+<input id="photo" type="file" accept="image/*">
+<button onclick="addNews()">Добавить новость</button>
+</div>
+
+<div class="panel">
+<h2>Мои новости</h2>
+<div id="list"></div>
+</div>
+
+<script>
+let news=JSON.parse(localStorage.getItem('dirolNews')||'[]');
+
+function save(){
+localStorage.setItem('dirolNews',JSON.stringify(news));
+render();
+}
+
+function addNews(){
+let title=document.getElementById('title').value.trim();
+let body=document.getElementById('body').value.trim();
+let file=document.getElementById('photo').files[0];
+
+if(!title||!body){alert('Заполни заголовок и текст');return;}
+
+function finish(photo){
+news.unshift({title,body,photo});
+save();
+document.getElementById('title').value='';
+document.getElementById('body').value='';
+document.getElementById('photo').value='';
+}
+
+if(file){
+let reader=new FileReader();
+reader.onload=()=>finish(reader.result);
+reader.readAsDataURL(file);
+}else finish('');
+}
+
+function removeNews(i){
+news.splice(i,1);
+save();
+}
+
+function render(){
+let list=document.getElementById('list');
+list.innerHTML='';
+news.forEach((item,i)=>{
+let div=document.createElement('div');
+div.className='news';
+let title=document.createElement('h3');
+title.textContent=item.title;
+let body=document.createElement('p');
+body.textContent=item.body;
+div.append(title,body);
+if(item.photo){
+let img=document.createElement('img');
+img.src=item.photo;
+div.append(img);
+}
+let btn=document.createElement('button');
+btn.textContent='Удалить';
+btn.onclick=()=>removeNews(i);
+div.append(btn);
+list.append(div);
+});
+}
+render();
+</script>
+</body>
+</html>
