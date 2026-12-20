@@ -3,100 +3,108 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>DIROL — Админка</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101010;color:#fff;font-family:system-ui,Arial;padding:16px;line-height:1.5}
-main{max-width:640px;margin:20px auto;background:#1b1b1b;padding:22px;border-radius:18px}
-h1{color:#8ace00;font-size:24px}
-h2{font-size:18px;margin-top:24px}
+body{margin:0;padding:16px;background:#101010;color:#fff;font-family:system-ui,Arial}
+main{max-width:680px;margin:20px auto;background:#1b1b1b;padding:22px;border-radius:18px}
+h1{color:#8ace00;font-size:25px}
+h2{font-size:19px;margin-top:24px}
 input,textarea{width:100%;padding:13px;margin:8px 0;background:#292929;color:white;border:1px solid #444;border-radius:10px;font:inherit}
-textarea{min-height:120px}
+textarea{min-height:120px;resize:vertical}
 button{padding:12px 18px;border:0;border-radius:10px;background:#8ace00;color:#101010;font-weight:700;margin:6px 0;cursor:pointer}
 .sec{background:#393939;color:white}
-.item{padding:12px;margin:10px 0;background:#292929;border-radius:10px}
-.item img{max-width:100%;max-height:160px;display:block}
-.tabs{display:flex;gap:8px}
+.danger{background:#c33;color:white}
+.tabs{display:flex;gap:8px;margin:20px 0}
 .tabs button{flex:1}
 .hide{display:none!important}
-#status{color:#b8e86b;overflow-wrap:anywhere}
+#status{color:#b8e86b;overflow-wrap:anywhere;white-space:pre-wrap}
+.item{background:#292929;padding:13px;border-radius:12px;margin:12px 0;overflow-wrap:anywhere}
+.item img{max-width:100%;max-height:200px;display:block;margin:10px 0;border-radius:8px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.grid img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.grid img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px}
+.hint{color:#aaa;font-size:14px}
 </style>
 </head>
 <body>
 <main>
 <h1>DIROL · Админка</h1>
-<p id="status">Загрузка...</p>
+<p id="status">Подключение...</p>
 
 <section id="login" class="hide">
-<h2>Вход без пароля</h2>
-<input id="email" type="email" placeholder="Твоя почта">
+<h2>Вход администратора</h2>
+<input id="email" type="email" value="btavler.000@gmail.com" placeholder="Email">
 <button id="send">Получить ссылку на почту</button>
+<p class="hint">Вход без пароля через Magic Link.</p>
 </section>
 
 <section id="panel" class="hide">
 <button id="logout" class="sec">Выйти</button>
 <div class="tabs">
-<button id="newsTab">Новости</button>
-<button id="photoTab">Фото</button>
-<button id="timerTab">Таймер</button>
+<button id="tabNews">Новости</button>
+<button id="tabPhotos">Фото</button>
+<button id="tabTimer">Таймер</button>
 </div>
 
 <section id="news">
-<h2>Новая новость</h2>
-<input id="title" placeholder="Заголовок" maxlength="120">
-<textarea id="body" placeholder="Текст новости"></textarea>
+<h2>Добавить новость</h2>
+<input id="title" maxlength="120" placeholder="Заголовок">
+<textarea id="body" maxlength="2000" placeholder="Текст новости"></textarea>
 <input id="cover" type="file" accept="image/*">
-<button id="publish">Опубликовать</button>
+<button id="publish">Опубликовать новость</button>
 <h2>Все новости</h2>
 <div id="newsList"></div>
 </section>
 
 <section id="photos" class="hide">
-<h2>Фотографии карусели</h2>
+<h2>Фото для карусели</h2>
 <input id="files" type="file" accept="image/*" multiple>
-<button id="upload">Загрузить фотографии</button>
+<button id="upload">Загрузить фото</button>
 <div id="photoGrid" class="grid"></div>
 </section>
 
 <section id="timer" class="hide">
 <h2>Таймер</h2>
-<input id="timerTitle" placeholder="Название">
+<input id="timerTitle" placeholder="Название таймера">
 <input id="timerDate" type="datetime-local">
-<button id="startTimer">Запустить</button>
-<button id="stopTimer" class="sec">Остановить</button>
+<button id="startTimer">Запустить таймер</button>
+<button id="stopTimer" class="sec">Остановить таймер</button>
 </section>
 </section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+(async()=>{
 const URL="https://tkvyeujxwsnavdpaemqh.supabase.co";
 const KEY="sb_publishable_UcaXddeeqcHbJpiDrgtXnA_7gW_wART";
-const db=supabase.createClient(URL,KEY);
+
 const $=id=>document.getElementById(id);
 const status=t=>$("status").textContent=t;
+
+try{
+if(!window.supabase)throw Error("Не загрузилась библиотека Supabase");
+
+const db=window.supabase.createClient(URL,KEY,{
+auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+});
 
 function tab(name){
 ["news","photos","timer"].forEach(x=>$(x).classList.toggle("hide",x!==name));
 }
-
-$("newsTab").onclick=()=>tab("news");
-$("photoTab").onclick=()=>tab("photos");
-$("timerTab").onclick=()=>tab("timer");
+$("tabNews").onclick=()=>tab("news");
+$("tabPhotos").onclick=()=>tab("photos");
+$("tabTimer").onclick=()=>tab("timer");
 
 $("send").onclick=async()=>{
 const email=$("email").value.trim();
 if(!email)return status("Введи почту");
+status("Отправляем ссылку...");
 const {error}=await db.auth.signInWithOtp({
 email,
-options:{
-shouldCreateUser:false,
-emailRedirectTo:location.href
-}
+options:{shouldCreateUser:false,emailRedirectTo:location.href}
 });
 status(error?error.message:"Ссылка отправлена. Проверь почту.");
 };
@@ -107,14 +115,15 @@ location.reload();
 };
 
 async function check(){
+status("Проверяем авторизацию...");
 const {data,error}=await db.auth.getSession();
-if(error)status(error.message);
+if(error)throw error;
 if(data.session){
 $("login").classList.add("hide");
 $("panel").classList.remove("hide");
-status("Ты вошёл в DIROL");
-loadNews();
-loadPhotos();
+status("Вход выполнен");
+await loadNews();
+await loadPhotos();
 }else{
 $("login").classList.remove("hide");
 $("panel").classList.add("hide");
@@ -122,84 +131,83 @@ status("Войди по ссылке из письма");
 }
 }
 
-$("publish").onclick=async()=>{
-const title=$("title").value.trim();
-const body=$("body").value.trim();
-if(!title||!body)return status("Заполни заголовок и текст");
-status("Публикация...");
-let image_url=null;
-const file=$("cover").files[0];
-if(file){
-const path=Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-const {error}=await db.storage.from("photos").upload(path,file);
-if(error)return status(error.message);
-const {data}=db.storage.from("photos").getPublicUrl(path);
-image_url=data.publicUrl;
-}
-const {error}=await db.from("news").insert([{title,body,image_url}]);
-if(error)return status(error.message);
-$("title").value="";
-$("body").value="";
-$("cover").value="";
-status("Новость опубликована");
-loadNews();
-};
-
 async function loadNews(){
 const {data,error}=await db.from("news").select("*").order("created_at",{ascending:false});
-if(error)return status(error.message);
-$("newsList").innerHTML="";
+if(error){status("Новости: "+error.message);return}
+$("newsList").replaceChildren();
 (data||[]).forEach(n=>{
 const div=document.createElement("div");
 div.className="item";
-const b=document.createElement("b");
-b.textContent=n.title||"Без заголовка";
+const h=document.createElement("b");
+h.textContent=n.title||"Без заголовка";
 const p=document.createElement("p");
 p.textContent=n.body||"";
-const del=document.createElement("button");
-del.className="sec";
-del.textContent="Удалить";
-del.onclick=async()=>{
-if(!confirm("Удалить новость?"))return;
-const {error}=await db.from("news").delete().eq("id",n.id);
-if(error)return status(error.message);
-loadNews();
-};
-div.append(b,p);
+div.append(h,p);
 if(n.image_url){
 const img=document.createElement("img");
 img.src=n.image_url;
 div.append(img);
 }
+const del=document.createElement("button");
+del.className="danger";
+del.textContent="Удалить";
+del.onclick=async()=>{
+if(!confirm("Удалить новость?"))return;
+const {error}=await db.from("news").delete().eq("id",n.id);
+if(error)status(error.message);
+else{status("Удалено");loadNews()}
+};
 div.append(del);
 $("newsList").append(div);
 });
 }
 
+$("publish").onclick=async()=>{
+const title=$("title").value.trim();
+const body=$("body").value.trim();
+if(!title||!body)return status("Заполни заголовок и текст");
+status("Публикуем...");
+let image_url=null;
+const file=$("cover").files[0];
+if(file){
+const path=Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+const {error}=await db.storage.from("photos").upload(path,file);
+if(error)return status("Ошибка фото: "+error.message);
+image_url=db.storage.from("photos").getPublicUrl(path).data.publicUrl;
+}
+const {error}=await db.from("news").insert([{title,body,image_url}]);
+if(error)return status("Ошибка публикации: "+error.message);
+$("title").value="";
+$("body").value="";
+$("cover").value="";
+status("Новость опубликована");
+await loadNews();
+};
+
 $("upload").onclick=async()=>{
-const files=[...$("files").files];
+const files=Array.from($("files").files);
 if(!files.length)return status("Выбери фотографии");
 for(const file of files){
 const path=Date.now()+"-"+Math.random().toString(36).slice(2)+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
 const {error}=await db.storage.from("photos").upload(path,file);
-if(error)return status(error.message);
+if(error)return status("Ошибка загрузки: "+error.message);
 }
-status("Фотографии загружены");
 $("files").value="";
-loadPhotos();
+status("Фотографии загружены");
+await loadPhotos();
 };
 
 async function loadPhotos(){
 const {data,error}=await db.storage.from("photos").list();
-if(error)return status(error.message);
-$("photoGrid").innerHTML="";
-for(const f of data||[]){
-if(!f.name)continue;
-const {data:url}=db.storage.from("photos").getPublicUrl("photos/"+f.name);
+if(error){status("Фото: "+error.message);return}
+$("photoGrid").replaceChildren();
+(data||[]).forEach(f=>{
+const url=db.storage.from("photos").getPublicUrl(f.name).data.publicUrl;
 const img=document.createElement("img");
-img.src=url.publicUrl;
+img.src=url;
+img.alt=f.name;
 $("photoGrid").append(img);
-}
+});
 }
 
 $("startTimer").onclick=async()=>{
@@ -210,7 +218,7 @@ const {error}=await db.from("settings").upsert({
 key:"timer",
 value:JSON.stringify({title,date,active:true})
 },{onConflict:"key"});
-status(error?error.message:"Таймер сохранён");
+status(error?"Ошибка таймера: "+error.message:"Таймер сохранён");
 };
 
 $("stopTimer").onclick=async()=>{
@@ -218,14 +226,21 @@ const {error}=await db.from("settings").upsert({
 key:"timer",
 value:JSON.stringify({active:false})
 },{onConflict:"key"});
-status(error?error.message:"Таймер остановлен");
+status(error?"Ошибка: "+error.message:"Таймер остановлен");
 };
 
 db.auth.onAuthStateChange((event,session)=>{
-if(event==="SIGNED_IN"&&session)check();
+if(event==="SIGNED_IN"&&session){
+check().catch(e=>status(e.message));
+}
 });
 
-check();
+await check();
+}catch(e){
+status("Ошибка запуска: "+(e.message||String(e)));
+$("login").classList.remove("hide");
+}
+})();
 </script>
 </body>
 </html>
