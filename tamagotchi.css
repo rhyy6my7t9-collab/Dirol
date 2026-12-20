@@ -61,15 +61,18 @@ html.dt-lock body { overflow: hidden !important; }
   text-shadow: 2px 2px 0 var(--dt-ink), -1px -1px 0 var(--dt-ink);
 }
 
+
 .dt-room {
   position: absolute;
   inset: 0;
   z-index: 0;
   background-color: #33254d;
   background-position: center center;
-  background-size: cover;
+  background-size: contain;
   background-repeat: no-repeat;
   image-rendering: pixelated;
+}
+
 }
 
 .dt-room::after {
