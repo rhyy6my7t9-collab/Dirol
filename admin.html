@@ -1,152 +1,276 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DIROL — Admin</title>
+<meta name="robots" content="noindex">
+<title>DIROL — Админка</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif;padding:20px}
-main{max-width:600px;margin:35px auto;background:#1d1d1d;padding:24px;border-radius:18px}
-h1{color:#8ace00}
-h2{margin-top:25px}
-input,textarea{width:100%;padding:14px;margin:9px 0;background:#292929;color:white;border:1px solid #444;border-radius:9px;font-size:16px}
-textarea{min-height:120px}
-button{padding:13px 18px;border:0;border-radius:9px;background:#8ace00;color:#101010;font-weight:bold;font-size:15px;margin:7px 0;cursor:pointer}
-.secondary{background:#444;color:white}
-.item{padding:14px;margin-top:12px;background:#292929;border-radius:10px}
-#panel{display:none}
-#status{color:#b8e86b;overflow-wrap:anywhere}
+body{margin:0;background:#101010;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:16px;line-height:1.5}
+main{max-width:640px;margin:20px auto;background:#1b1b1b;padding:22px;border-radius:18px}
+h1{margin:0 0 4px;color:#8ace00;font-size:24px}
+h2{margin:22px 0 8px;font-size:18px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+input,textarea{display:block;width:100%;padding:13px;margin:8px 0;background:#292929;color:#fff;border:1px solid #444;border-radius:10px;font:16px inherit;font-family:inherit}
+textarea{min-height:120px;resize:vertical}
+button{padding:12px 18px;border:0;border-radius:10px;background:#8ace00;color:#101010;font:700 15px inherit;font-family:inherit;margin:6px 0;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button.sec{background:#3a3a3a;color:#fff}
+button.sm{padding:8px 12px;font-size:13px;margin:0}
+button.warn{background:#e5484d;color:#fff}
+.tabs{display:flex;gap:8px;margin:18px 0 4px}
+.tabs button{flex:1;margin:0;background:#2a2a2a;color:#ccc}
+.tabs button.on{background:#8ace00;color:#101010}
+.item{display:flex;gap:12px;align-items:flex-start;padding:12px;margin-top:10px;background:#262626;border-radius:12px}
+.item img{width:72px;height:72px;object-fit:cover;border-radius:8px;flex:none;background:#111}
+.item .t{flex:1;min-width:0}
+.item b{display:block;overflow-wrap:anywhere}
+.item p{margin:4px 0 0;color:#bbb;font-size:14px;white-space:pre-line;overflow-wrap:anywhere;max-height:4.5em;overflow:hidden}
+.item small{color:#888}
+.prev{display:none;width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.ph{position:relative;aspect-ratio:4/5;border-radius:10px;overflow:hidden;background:#111}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph button{position:absolute;right:6px;bottom:6px;margin:0}
+.hint{color:#999;font-size:14px;margin:0 0 6px}
+#status{min-height:1.5em;color:#b8e86b;overflow-wrap:anywhere;margin:16px 0 0}
+#status.bad{color:#ff8a8a}
+.hide{display:none!important}
 </style>
 </head>
 <body>
 <main>
-<h1>DIROL ADMIN</h1>
+<div class="top"><h1>DIROL · Админка</h1><button id="logoutBtn" class="sec sm hide">Выйти</button></div>
 
-<section id="login">
+<section id="login" class="hide">
 <h2>Вход администратора</h2>
-<input id="email" type="email"
-value="btavler.000@gmail.com"
-placeholder="Email">
+<p class="hint">Мы отправим на почту ссылку. Нажми на неё в письме — и ты внутри.</p>
+<input id="email" type="email" autocomplete="email" value="btavler.000@gmail.com" placeholder="Email">
 <button id="sendBtn">Получить ссылку для входа</button>
 </section>
 
-<section id="panel" style="display:none">
-<button class="secondary" id="logoutBtn">Выйти</button>
+<section id="panel" class="hide">
+<div class="tabs"><button id="tabNews" class="on">Новости</button><button id="tabPhotos">Фото</button><button id="tabTimer">Таймер</button></div>
+
+<div id="newsBox">
 <h2>Добавить новость</h2>
-<input id="title" placeholder="Заголовок">
-<textarea id="body" placeholder="Текст новости"></textarea>
+<input id="title" maxlength="120" placeholder="Заголовок">
+<textarea id="body" maxlength="2000" placeholder="Текст новости"></textarea>
 <input id="photo" type="file" accept="image/*">
+<img id="prev" class="prev" alt="">
 <button id="addBtn">Опубликовать новость</button>
-<h2>Новости</h2>
+<h2>Все новости</h2>
 <div id="newsList"></div>
+</div>
+
+<div id="photosBox" class="hide">
+<h2>Фото для карусели</h2>
+<p class="hint">Эти фото крутятся на сайте в блоке «Актуальные фото». Можно выбрать сразу несколько.</p>
+<input id="files" type="file" accept="image/*" multiple>
+<button id="upBtn">Загрузить фото</button>
+<div id="photoGrid" class="grid"></div>
+</div>
+<div id="timerBox" class="hide">
+<h2>Таймер отсчёта</h2>
+<p class="hint">Напиши название и выбери дату с временем. Таймер сразу появится на сайте.</p>
+<p id="tcur" class="hint"></p>
+<input id="ttitle" maxlength="60" placeholder="Название, например: До моего дня рождения">
+<input id="twhen" type="datetime-local">
+<button id="tgo">Запустить таймер</button>
+<button id="tstop" class="sec">Убрать таймер с сайта</button>
+</div>
 </section>
 
-<p id="status">Загрузка...</p>
+<p id="status">Загрузка…</p>
 </main>
 
 <script type="module">
-import {createClient} from
-'https://esm.sh/@supabase/supabase-js@2';
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 
-const URL='https://tkvyeujxwsnavdpaemqh.supabase.co';
+const SB='https://tkvyeujxwsnavdpaemqh.supabase.co';
 const KEY='sb_publishable_UcaXddeeqcHbJpiDrgtXnA_7gW_wART';
 const ADMIN='btavler.000@gmail.com';
-
-const db=createClient(URL,KEY);
+const BUCKET='news-images';
+const db=createClient(SB,KEY);
 const $=id=>document.getElementById(id);
-const msg=t=>$('status').textContent=t;
+const show=(id,on)=>$(id).classList.toggle('hide',!on);
+function msg(t,bad){const s=$('status');s.textContent=t;s.className=bad?'bad':''}
 
+/* ---------- вход ---------- */
 function showPanel(session){
   const email=session?.user?.email?.toLowerCase();
-  if(email!==ADMIN){
-    $('login').style.display='block';
-    $('panel').style.display='none';
-    msg('Нет доступа к панели администратора.');
-    return;
-  }
-  $('login').style.display='none';
-  $('panel').style.display='block';
-  loadNews();
+  const ok=email===ADMIN;
+  show('login',!ok);show('panel',ok);show('logoutBtn',ok);
+  if(ok){msg('');loadNews();loadPhotos();loadTimer()}
+  else msg(session?'Этот аккаунт не админ.':'Войди, чтобы управлять сайтом.',!!session);
 }
-
 $('sendBtn').onclick=async()=>{
   const email=$('email').value.trim().toLowerCase();
-  if(email!==ADMIN){msg('Неверный email администратора.');return;}
-  msg('Отправляем ссылку...');
-  const {error}=await db.auth.signInWithOtp({
-    email,
-    options:{
-      shouldCreateUser:false,
-      emailRedirectTo:
-      'https://rhyy6my7t9-collab.github.io/Dirol/admin.html'
-    }
-  });
-  msg(error?error.message:'Письмо отправлено. Проверь Gmail.');
+  if(email!==ADMIN){msg('Неверный email администратора.',true);return}
+  msg('Отправляем ссылку…');
+  const {error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:'https://rhyy6my7t9-collab.github.io/Dirol/admin.html'}});
+  error?msg(error.message,true):msg('Письмо отправлено. Проверь почту.');
 };
+$('logoutBtn').onclick=async()=>{await db.auth.signOut();location.reload()};
 
-$('logoutBtn').onclick=async()=>{
-  await db.auth.signOut();
-  location.reload();
-};
+/* ---------- вкладки ---------- */
+function tab(k){
+  ['News','Photos','Timer'].forEach(n=>{show(n.toLowerCase()+'Box',n===k);$('tab'+n).classList.toggle('on',n===k)});
+}
+['News','Photos','Timer'].forEach(n=>{$('tab'+n).onclick=()=>tab(n)});
 
-async function loadNews(){
-  const {data,error}=await db.from('news')
-    .select('*').order('created_at',{ascending:false});
-  if(error){msg(error.message);return;}
-  $('newsList').innerHTML='';
-  data.forEach(n=>{
-    const div=document.createElement('div');
-    div.className='item';
-    const title=document.createElement('b');
-    title.textContent=n.title;
-    const body=document.createElement('p');
-    body.textContent=n.body;
-    const del=document.createElement('button');
-    del.className='secondary';
-    del.textContent='Удалить';
-    del.onclick=async()=>{
-      if(!confirm('Удалить новость?'))return;
-      const {error}=await db.from('news').delete().eq('id',n.id);
-      if(error){msg(error.message);return;}
-      loadNews();
+/* ---------- помощники ---------- */
+// сжимает фото до 1600px, чтобы сайт грузился быстро
+function shrink(file){
+  return new Promise((ok,no)=>{
+    const u=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{
+      const k=Math.min(1,1600/Math.max(im.width,im.height));
+      const c=document.createElement('canvas');
+      c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      URL.revokeObjectURL(u);
+      c.toBlob(b=>b?ok(b):no(new Error('Не получилось сжать фото')),'image/jpeg',.86);
     };
-    div.append(title,body,del);
-    $('newsList').append(div);
+    im.onerror=()=>no(new Error('Этот файл не картинка'));
+    im.src=u;
   });
 }
+async function uploadPhoto(file,prefix){
+  const blob=await shrink(file);
+  const path=prefix+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.jpg';
+  const {error}=await db.storage.from(BUCKET).upload(path,blob,{contentType:'image/jpeg'});
+  if(error)throw error;
+  return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+}
+function removeFile(url){ // убираем файл из хранилища; если нельзя — не страшно
+  try{
+    const p=decodeURIComponent((url||'').split('/'+BUCKET+'/')[1]||'');
+    if(p)db.storage.from(BUCKET).remove([p]);
+  }catch(e){}
+}
+// кнопка удаления: нужно нажать два раза
+function armed(btn,fn){
+  let t;
+  btn.onclick=()=>{
+    if(btn.dataset.arm){clearTimeout(t);fn();return}
+    btn.dataset.arm='1';const old=btn.textContent;btn.textContent='Точно удалить?';btn.classList.add('warn');
+    t=setTimeout(()=>{delete btn.dataset.arm;btn.textContent=old;btn.classList.remove('warn')},3000);
+  };
+}
+const date=s=>s?new Date(s).toLocaleDateString('ru-RU'):'';
 
-$('addBtn').onclick=async()=>{
-  const title=$('title').value.trim();
-  const body=$('body').value.trim();
-  if(!title||!body){msg('Заполни заголовок и текст.');return;}
-  msg('Публикуем...');
-  let image_url=null;
-  const file=$('photo').files[0];
-  if(file){
-    const path=Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-    const {error:uploadError}=await db.storage
-      .from('news-images').upload(path,file);
-    if(uploadError){msg(uploadError.message);return;}
-    const {data}=db.storage.from('news-images').getPublicUrl(path);
-    image_url=data.publicUrl;
-  }
-  const {error}=await db.from('news').insert({
-    title,body,image_url
+/* ---------- новости ---------- */
+$('photo').onchange=()=>{
+  const f=$('photo').files[0],p=$('prev');
+  if(!f){p.style.display='none';return}
+  p.src=URL.createObjectURL(f);p.style.display='block';
+};
+async function loadNews(){
+  const {data,error}=await db.from('news').select('*').order('created_at',{ascending:false});
+  if(error){msg(error.message,true);return}
+  const box=$('newsList');box.textContent='';
+  if(!data.length){box.textContent='Новостей пока нет.';return}
+  data.forEach(n=>{
+    const row=document.createElement('div');row.className='item';
+    if(n.image_url){const im=new Image();im.src=n.image_url;im.alt='';row.append(im)}
+    const t=document.createElement('div');t.className='t';
+    const b=document.createElement('b');b.textContent=n.title;
+    const p=document.createElement('p');p.textContent=n.body||'';
+    const d=document.createElement('small');d.textContent=date(n.created_at);
+    const del=document.createElement('button');del.className='sec sm';del.textContent='Удалить';del.style.marginTop='8px';
+    armed(del,async()=>{
+      const {error}=await db.from('news').delete().eq('id',n.id);
+      if(error){msg(error.message,true);return}
+      removeFile(n.image_url);msg('Новость удалена.');loadNews();
+    });
+    t.append(b,d,p,del);row.append(t);box.append(row);
   });
-  if(error){msg(error.message);return;}
-  $('title').value='';
-  $('body').value='';
-  $('photo').value='';
-  msg('Новость опубликована!');
-  loadNews();
+}
+$('addBtn').onclick=async()=>{
+  const title=$('title').value.trim(),body=$('body').value.trim();
+  if(!title){msg('Напиши заголовок.',true);return}
+  const btn=$('addBtn');btn.disabled=true;msg('Публикуем…');
+  try{
+    let image_url=null;
+    const f=$('photo').files[0];
+    if(f)image_url=await uploadPhoto(f,'n-');
+    const {error}=await db.from('news').insert({title,body,image_url});
+    if(error)throw error;
+    $('title').value='';$('body').value='';$('photo').value='';$('prev').style.display='none';
+    msg('Новость опубликована!');loadNews();
+  }catch(e){msg(e.message||'Не получилось опубликовать.',true)}
+  btn.disabled=false;
 };
 
-db.auth.onAuthStateChange((_event,session)=>{
-  showPanel(session);
-});
+/* ---------- фото для карусели ---------- */
+async function loadPhotos(){
+  const {data,error}=await db.from('photos').select('*').order('created_at',{ascending:false});
+  const g=$('photoGrid');g.textContent='';
+  if(error){g.textContent='Таблица photos ещё не создана (см. инструкцию) — '+error.message;return}
+  if(!data.length){g.textContent='Фото пока нет. На сайте показываются фото по умолчанию.';return}
+  data.forEach(ph=>{
+    const box=document.createElement('div');box.className='ph';
+    const im=new Image();im.src=ph.image_url;im.alt='';
+    const del=document.createElement('button');del.className='sec sm';del.textContent='Удалить';
+    armed(del,async()=>{
+      const {error}=await db.from('photos').delete().eq('id',ph.id);
+      if(error){msg(error.message,true);return}
+      removeFile(ph.image_url);msg('Фото удалено.');loadPhotos();
+    });
+    box.append(im,del);g.append(box);
+  });
+}
+$('upBtn').onclick=async()=>{
+  const fs=[...$('files').files];
+  if(!fs.length){msg('Сначала выбери фото.',true);return}
+  const btn=$('upBtn');btn.disabled=true;
+  try{
+    for(let i=0;i<fs.length;i++){
+      msg('Загружаю фото '+(i+1)+' из '+fs.length+'…');
+      const image_url=await uploadPhoto(fs[i],'c-');
+      const {error}=await db.from('photos').insert({image_url});
+      if(error)throw error;
+    }
+    $('files').value='';msg('Готово! Фото добавлены.');loadPhotos();
+  }catch(e){msg(e.message||'Не получилось загрузить.',true)}
+  btn.disabled=false;
+};
 
+/* ---------- таймер ---------- */
+function toLocalInput(d){
+  const p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());
+}
+async function loadTimer(){
+  const {data,error}=await db.from('timer').select('*').eq('id',1).maybeSingle();
+  if(error){$('tcur').textContent='Таблица timer ещё не создана (см. инструкцию) — '+error.message;return}
+  if(!data){$('tcur').textContent='Сейчас таймера на сайте нет.';return}
+  const d=new Date(data.target_at);
+  $('tcur').textContent='Сейчас на сайте: «'+data.title+'», до '+d.toLocaleString('ru-RU',{dateStyle:'long',timeStyle:'short'});
+  $('ttitle').value=data.title;$('twhen').value=toLocalInput(d);
+}
+$('tgo').onclick=async()=>{
+  const title=$('ttitle').value.trim(),v=$('twhen').value;
+  if(!title){msg('Напиши название таймера.',true);return}
+  if(!v){msg('Выбери дату и время.',true);return}
+  const d=new Date(v);
+  if(isNaN(d)||d<=new Date()){msg('Выбери дату и время в будущем.',true);return}
+  const btn=$('tgo');btn.disabled=true;msg('Запускаем…');
+  const {error}=await db.from('timer').upsert({id:1,title,target_at:d.toISOString(),updated_at:new Date().toISOString()});
+  btn.disabled=false;
+  if(error){msg(error.message,true);return}
+  msg('Таймер запущен! Он уже на сайте.');loadTimer();
+};
+$('tstop').onclick=async()=>{
+  const {error}=await db.from('timer').delete().eq('id',1);
+  if(error){msg(error.message,true);return}
+  $('ttitle').value='';$('twhen').value='';
+  msg('Таймер убран с сайта.');loadTimer();
+};
+
+db.auth.onAuthStateChange((_e,session)=>showPanel(session));
 const {data:{session}}=await db.auth.getSession();
 showPanel(session);
 </script>
