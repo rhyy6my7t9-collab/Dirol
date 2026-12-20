@@ -2,275 +2,466 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DIROL ADMIN</title>
+<title>Dirol</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:20px;background:#8ace00;color:#101010;font-family:Arial,sans-serif}
-main{max-width:650px;margin:25px auto}
-h1{font-size:30px;font-weight:900}
-section{background:#a6e22e;border:2px solid #111;border-radius:18px;padding:20px;margin:18px 0}
-input,textarea{width:100%;padding:14px;margin:8px 0;border:1px solid #111;border-radius:9px;font-size:16px;background:#fff;color:#111}
-textarea{min-height:120px}
-button{padding:14px 18px;border:2px solid #111;border-radius:9px;background:#111;color:#dfff00;font-weight:bold;font-size:15px;margin:7px 0;cursor:pointer}
-button:disabled{opacity:.5}
-.secondary{background:#fff;color:#111}
-#status{font-weight:bold;overflow-wrap:anywhere}
-.item{background:#fff;padding:12px;border-radius:10px;margin:12px 0}
-.item img{width:100%;max-height:240px;object-fit:cover;border-radius:8px}
-.hidden{display:none}
+:root {
+  --bg:#14110f;
+  --ink:#f3ece2;
+  --muted:#a39a8e;
+  --line:#3a332d;
+  --accent:#e8b931;
+  --card:#1d1916;
+}
+
+@media (prefers-color-scheme:light) {
+  :root {
+    --bg:#f3ece2;
+    --ink:#1c1814;
+    --muted:#6d645a;
+    --line:#cfc4b4;
+    --accent:#b8860b;
+    --card:#ebe2d4;
+  }
+}
+
+* {box-sizing:border-box;margin:0}
+
+html {scroll-behavior:smooth}
+
+html,body {
+  background:var(--bg);
+  color:var(--ink);
+}
+
+body {
+  font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  line-height:1.5;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  padding:56px 20px;
+}
+
+main {
+  width:100%;
+  max-width:460px;
+}
+
+h1 {
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:clamp(64px,20vw,108px);
+  line-height:.95;
+  letter-spacing:-.03em;
+  font-weight:700;
+}
+
+.sub {
+  color:var(--muted);
+  margin:18px 0 30px;
+  max-width:34ch;
+}
+
+nav {
+  display:flex;
+  flex-wrap:wrap;
+  gap:17px;
+  margin-bottom:35px;
+  border-bottom:1px solid var(--line);
+  padding-bottom:16px;
+}
+
+nav a {
+  color:var(--muted);
+  font-size:13px;
+  text-decoration:none;
+}
+
+nav a:hover {color:var(--accent)}
+
+ul {
+  list-style:none;
+  padding:0;
+  border-top:1px solid var(--line);
+}
+
+li {border-bottom:1px solid var(--line)}
+
+a.link {
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:16px;
+  padding:20px 4px;
+  color:var(--ink);
+  text-decoration:none;
+  transition:padding .2s,color .2s;
+}
+
+a.link:hover,
+a.link:focus-visible {
+  padding-left:14px;
+  color:var(--accent);
+  outline:none;
+}
+
+.name {
+  font-size:22px;
+  font-family:Georgia,serif;
+}
+
+.handle {
+  color:var(--muted);
+  font-size:15px;
+  overflow-wrap:anywhere;
+  text-align:right;
+}
+
+section {
+  margin-top:55px;
+  scroll-margin-top:20px;
+}
+
+h2 {
+  font-family:Georgia,serif;
+  font-size:32px;
+  font-weight:600;
+  margin-bottom:22px;
+}
+
+.news-card {
+  padding:20px 4px;
+  border-top:1px solid var(--line);
+}
+
+.news-card h3 {
+  font-family:Georgia,serif;
+  font-size:23px;
+  font-weight:500;
+  margin-bottom:10px;
+}
+
+.news-card p {
+  color:var(--muted);
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  font-size:15px;
+}
+
+.news-card img {
+  width:100%;
+  display:block;
+  margin-top:15px;
+  border-radius:4px;
+  max-height:450px;
+  object-fit:cover;
+}
+
+.news-date {
+  font-size:12px;
+  color:var(--muted);
+  margin-top:12px;
+}
+
+.empty {
+  color:var(--muted);
+  padding:15px 0;
+  font-size:14px;
+}
+
+.photo-frame {
+  position:relative;
+  overflow:hidden;
+  width:100%;
+  border-radius:4px;
+  background:var(--card);
+  border:1px solid var(--line);
+}
+
+.photo-track {
+  display:flex;
+  transition:transform .45s ease;
+}
+
+.photo-slide {
+  min-width:100%;
+  aspect-ratio:4/5;
+}
+
+.photo-slide img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+
+.photo-controls {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:15px;
+}
+
+.photo-controls button {
+  background:transparent;
+  color:var(--ink);
+  border:1px solid var(--line);
+  padding:10px 18px;
+  font-size:18px;
+  cursor:pointer;
+}
+
+.photo-controls button:hover {
+  color:var(--accent);
+  border-color:var(--accent);
+}
+
+#photoCounter {
+  color:var(--muted);
+  font-size:13px;
+}
+
+footer {
+  margin-top:55px;
+  padding-top:20px;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  font-size:14px;
+}
+
+@media(prefers-reduced-motion:reduce) {
+  * {scroll-behavior:auto!important;transition:none!important}
+}
 </style>
 </head>
+
 <body>
 <main>
-<h1>DIROL ADMIN</h1>
 
-<section id="login">
-<h2>Вход администратора</h2>
-<input id="email" type="email"
-value="btavler.000@gmail.com">
-<button id="sendBtn">Получить ссылку для входа</button>
+<h1>Dirol</h1>
+
+<p class="sub">
+Мой личный сайт. Здесь все мои страницы в одном месте.
+</p>
+
+<nav>
+<a href="#social">СОЦСЕТИ</a>
+<a href="#news">НОВОСТИ</a>
+<a href="#photos">ФОТО</a>
+</nav>
+
+<section id="social">
+<ul>
+<li>
+<a class="link" href="https://www.tiktok.com/@dirol6665" target="_blank" rel="noopener">
+<span class="name">TikTok</span>
+<span class="handle">@dirol6665</span>
+</a>
+</li>
+
+<li>
+<a class="link" href="https://t.me/DirolTreshak" target="_blank" rel="noopener">
+<span class="name">Telegram</span>
+<span class="handle">DirolTreshak</span>
+</a>
+</li>
+
+<li>
+<a class="link" href="https://instagram.com/tembotovasss" target="_blank" rel="noopener">
+<span class="name">Instagram</span>
+<span class="handle">tembotovasss</span>
+</a>
+</li>
+</ul>
 </section>
 
-<div id="panel" class="hidden">
-
-<section>
-<button class="secondary" id="logoutBtn">Выйти</button>
-<h2>Добавить новость</h2>
-<input id="title" placeholder="Заголовок новости">
-<textarea id="body" placeholder="Текст новости"></textarea>
-<label>Фотография новости</label>
-<input id="newsPhoto" type="file" accept="image/*">
-<button id="newsBtn">Опубликовать новость</button>
+<section id="news">
+<h2>Новости</h2>
+<div id="newsList">
+<p class="empty">Загрузка новостей...</p>
+</div>
 </section>
 
-<section>
-<h2>Добавить фотографии</h2>
-<p>Можно выбрать сразу несколько фотографий.</p>
-<input id="photos" type="file" accept="image/*" multiple>
-<div id="photoCount"></div>
-<button id="photoBtn">Опубликовать фотографии</button>
-</section>
+<section id="photos">
+<h2>Фото</h2>
 
-<section>
-<h2>Опубликованные новости</h2>
-<div id="newsList"></div>
-</section>
-
-<section>
-<h2>Опубликованные фотографии</h2>
-<div id="photoList"></div>
-</section>
-
+<div class="photo-frame">
+<div class="photo-track" id="photoTrack"></div>
 </div>
 
-<p id="status">Загрузка...</p>
+<div class="photo-controls">
+<button id="prevPhoto" aria-label="Предыдущее фото">←</button>
+<span id="photoCounter">0 / 0</span>
+<button id="nextPhoto" aria-label="Следующее фото">→</button>
+</div>
+
+<p class="empty" id="photoStatus"></p>
+</section>
+
+<footer>© Dirol</footer>
+
 </main>
 
 <script type="module">
-import {createClient} from
+import { createClient } from
 'https://esm.sh/@supabase/supabase-js@2';
 
-const URL='https://tkvyeujxwsnavdpaemqh.supabase.co';
-const KEY='sb_publishable_UcaXddeeqcHbJpiDrgtXnA_7gW_wART';
-const ADMIN='btavler.000@gmail.com';
+const db = createClient(
+'https://tkvyeujxwsnavdpaemqh.supabase.co',
+'sb_publishable_UcaXddeeqcHbJpiDrgtXnA_7gW_wART'
+);
 
-const db=createClient(URL,KEY);
-const $=id=>document.getElementById(id);
-const msg=t=>$('status').textContent=t;
+const newsList = document.getElementById('newsList');
+const photoTrack = document.getElementById('photoTrack');
+const photoStatus = document.getElementById('photoStatus');
+const photoCounter = document.getElementById('photoCounter');
 
-function safeName(name){
- return name.replace(/[^a-zA-Z0-9._-]/g,'_');
+let photos = [];
+let currentPhoto = 0;
+let autoPlay;
+
+function makeImage(url, alt) {
+  const img = document.createElement('img');
+  img.src = url;
+  img.alt = alt;
+  img.loading = 'lazy';
+  return img;
 }
 
-async function uploadPhoto(file){
- const path=Date.now()+'-'+Math.random().toString(36).slice(2)+'-'+safeName(file.name);
- const {error}=await db.storage.from('news-images')
- .upload(path,file,{contentType:file.type,upsert:false});
- if(error) throw error;
+async function loadNews() {
+  const { data, error } = await db
+    .from('news')
+    .select('*')
+    .order('created_at', { ascending:false });
 
- const {data}=db.storage.from('news-images').getPublicUrl(path);
- return {url:data.publicUrl,path};
-}
-
-async function loadNews(){
- const {data,error}=await db.from('news')
- .select('*').order('created_at',{ascending:false});
- if(error){msg(error.message);return;}
-
- $('newsList').replaceChildren();
-
- (data||[]).forEach(n=>{
-  const item=document.createElement('div');
-  item.className='item';
-  const h=document.createElement('b');
-  h.textContent=n.title;
-  const p=document.createElement('p');
-  p.textContent=n.body;
-  item.append(h,p);
-
-  if(n.image_url){
-   const img=document.createElement('img');
-   img.src=n.image_url;
-   item.append(img);
+  if (error) {
+    newsList.innerHTML =
+      '<p class="empty">Не удалось загрузить новости.</p>';
+    return;
   }
 
-  const del=document.createElement('button');
-  del.textContent='Удалить новость';
-  del.onclick=async()=>{
-   if(!confirm('Удалить новость?'))return;
-   const {error}=await db.from('news').delete().eq('id',n.id);
-   if(error){msg(error.message);return;}
-   loadNews();
-  };
-  item.append(del);
-  $('newsList').append(item);
- });
-}
+  newsList.replaceChildren();
 
-async function loadPhotos(){
- const {data,error}=await db.from('photos')
- .select('*').order('created_at',{ascending:false});
- if(error){msg(error.message);return;}
-
- $('photoList').replaceChildren();
-
- (data||[]).forEach(photo=>{
-  const item=document.createElement('div');
-  item.className='item';
-  const img=document.createElement('img');
-  img.src=photo.image_url;
-
-  const del=document.createElement('button');
-  del.textContent='Удалить фотографию';
-  del.onclick=async()=>{
-   if(!confirm('Удалить фотографию?'))return;
-   const {error:dbError}=await db.from('photos')
-    .delete().eq('id',photo.id);
-   if(dbError){msg(dbError.message);return;}
-
-   const {error:storageError}=await db.storage
-    .from('news-images').remove([photo.storage_path]);
-
-   if(storageError){msg(storageError.message);return;}
-   loadPhotos();
-  };
-
-  item.append(img,del);
-  $('photoList').append(item);
- });
-}
-
-$('photos').addEventListener('change',()=>{
- $('photoCount').textContent=
- 'Выбрано фотографий: '+$('photos').files.length;
-});
-
-$('sendBtn').onclick=async()=>{
- const email=$('email').value.trim().toLowerCase();
- if(email!==ADMIN){msg('Неверный email.');return;}
-
- msg('Отправляем письмо...');
- const {error}=await db.auth.signInWithOtp({
-  email,
-  options:{
-   shouldCreateUser:false,
-   emailRedirectTo:
-   'https://rhyy6my7t9-collab.github.io/Dirol/admin.html'
-  }
- });
- msg(error?error.message:'Письмо отправлено. Проверь почту.');
-};
-
-$('logoutBtn').onclick=async()=>{
- await db.auth.signOut();
- location.reload();
-};
-
-$('newsBtn').onclick=async()=>{
- const title=$('title').value.trim();
- const body=$('body').value.trim();
- const file=$('newsPhoto').files[0];
-
- if(!title||!body){msg('Заполни заголовок и текст.');return;}
-
- $('newsBtn').disabled=true;
- try{
-  let image_url=null;
-  if(file){
-   const uploaded=await uploadPhoto(file);
-   image_url=uploaded.url;
+  if (!data || data.length === 0) {
+    newsList.innerHTML =
+      '<p class="empty">Пока новостей нет.</p>';
+    return;
   }
 
-  const {error}=await db.from('news').insert({
-   title,body,image_url
+  data.forEach(item => {
+    const article = document.createElement('article');
+    article.className = 'news-card';
+
+    const title = document.createElement('h3');
+    title.textContent = item.title || '';
+
+    const body = document.createElement('p');
+    body.textContent = item.body || '';
+
+    article.append(title, body);
+
+    if (item.image_url) {
+      article.append(
+        makeImage(item.image_url, item.title || 'Фото новости')
+      );
+    }
+
+    if (item.created_at) {
+      const date = document.createElement('div');
+      date.className = 'news-date';
+      date.textContent = new Date(item.created_at)
+        .toLocaleDateString('ru-RU');
+      article.append(date);
+    }
+
+    newsList.append(article);
   });
-  if(error)throw error;
-
-  $('title').value='';
-  $('body').value='';
-  $('newsPhoto').value='';
-  msg('Новость опубликована!');
-  await loadNews();
- }catch(e){msg('Ошибка: '+e.message);}
- finally{$('newsBtn').disabled=false;}
-};
-
-$('photoBtn').onclick=async()=>{
- const files=Array.from($('photos').files);
- if(!files.length){msg('Выбери фотографии.');return;}
-
- $('photoBtn').disabled=true;
- let success=0;
-
- try{
-  for(const file of files){
-   const uploaded=await uploadPhoto(file);
-   const {error}=await db.from('photos').insert({
-    image_url:uploaded.url,
-    storage_path:uploaded.path
-   });
-   if(error)throw error;
-   success++;
-   msg('Загружено: '+success+' из '+files.length);
-  }
-
-  $('photos').value='';
-  $('photoCount').textContent='';
-  msg('Опубликовано фотографий: '+success);
-  await loadPhotos();
- }catch(e){
-  msg('Ошибка после '+success+' фото: '+e.message);
- }finally{
-  $('photoBtn').disabled=false;
- }
-};
-
-async function init(){
- const {data:{session}}=await db.auth.getSession();
- if(session?.user?.email?.toLowerCase()===ADMIN){
-  $('login').classList.add('hidden');
-  $('panel').classList.remove('hidden');
-  await loadNews();
-  await loadPhotos();
- }else{
-  $('login').classList.remove('hidden');
-  $('panel').classList.add('hidden');
-  msg('Войди по ссылке из письма администратора.');
- }
 }
 
-db.auth.onAuthStateChange((_event,session)=>{
- if(session?.user?.email?.toLowerCase()===ADMIN){
-  $('login').classList.add('hidden');
-  $('panel').classList.remove('hidden');
-  loadNews();
-  loadPhotos();
- }
-});
+function updateCarousel() {
+  photoTrack.style.transform =
+    `translateX(-${currentPhoto * 100}%)`;
 
-init();
+  photoCounter.textContent =
+    `${currentPhoto + 1} / ${photos.length}`;
+}
+
+function nextPhoto() {
+  if (photos.length < 2) return;
+  currentPhoto = (currentPhoto + 1) % photos.length;
+  updateCarousel();
+}
+
+function prevPhoto() {
+  if (photos.length < 2) return;
+  currentPhoto =
+    (currentPhoto - 1 + photos.length) % photos.length;
+  updateCarousel();
+}
+
+async function loadPhotos() {
+  const { data, error } = await db
+    .from('photos')
+    .select('image_url')
+    .order('created_at', { ascending:false });
+
+  if (error) {
+    photoStatus.textContent =
+      'Не удалось загрузить фотографии.';
+    return;
+  }
+
+  photos = (data || []).filter(p => p.image_url);
+  photoTrack.replaceChildren();
+
+  if (photos.length === 0) {
+    photoStatus.textContent = 'Пока фотографий нет.';
+    photoCounter.textContent = '0 / 0';
+    return;
+  }
+
+  photoStatus.textContent = '';
+
+  photos.forEach(photo => {
+    const slide = document.createElement('div');
+    slide.className = 'photo-slide';
+    slide.append(makeImage(photo.image_url, 'Фото Dirol'));
+    photoTrack.append(slide);
+  });
+
+  currentPhoto = 0;
+  updateCarousel();
+
+  clearInterval(autoPlay);
+
+  if (photos.length > 1) {
+    autoPlay = setInterval(nextPhoto, 5000);
+  }
+}
+
+document.getElementById('nextPhoto')
+  .addEventListener('click', () => {
+    nextPhoto();
+    clearInterval(autoPlay);
+    if (photos.length > 1) {
+      autoPlay = setInterval(nextPhoto, 5000);
+    }
+  });
+
+document.getElementById('prevPhoto')
+  .addEventListener('click', () => {
+    prevPhoto();
+    clearInterval(autoPlay);
+    if (photos.length > 1) {
+      autoPlay = setInterval(nextPhoto, 5000);
+    }
+  });
+
+loadNews();
+loadPhotos();
 </script>
+
 </body>
 </html>
