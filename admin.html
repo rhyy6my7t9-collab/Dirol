@@ -20,7 +20,7 @@ button.sec{background:#3a3a3a;color:#fff}
 button.sm{padding:8px 12px;font-size:13px;margin:0}
 button.warn{background:#e5484d;color:#fff}
 .tabs{display:flex;gap:8px;margin:18px 0 4px}
-.tabs button{flex:1;margin:0;background:#2a2a2a;color:#ccc}
+.tabs button{flex:1;margin:0;padding:12px 4px;font-size:14px;background:#2a2a2a;color:#ccc}
 .tabs button.on{background:#8ace00;color:#101010}
 .item{display:flex;gap:12px;align-items:flex-start;padding:12px;margin-top:10px;background:#262626;border-radius:12px}
 .item img{width:72px;height:72px;object-fit:cover;border-radius:8px;flex:none;background:#111}
@@ -44,7 +44,7 @@ input[type=checkbox]{display:inline-block;width:auto;margin:0 8px 0 0}
 </head>
 <body>
 <main>
-<div class="top"><div><h1>DIROL · Админка</h1><p class="hint" style="margin:0">Версия 4 · 20.12.2026</p></div><button id="logoutBtn" class="sec sm hide">Выйти</button></div>
+<div class="top"><div><h1>DIROL · Админка</h1><p class="hint" style="margin:0">Версия 5 · 20.12.2026</p></div><button id="logoutBtn" class="sec sm hide">Выйти</button></div>
 
 <section id="login" class="hide">
 <h2>Вход администратора</h2>
@@ -58,7 +58,7 @@ input[type=checkbox]{display:inline-block;width:auto;margin:0 8px 0 0}
 </section>
 
 <section id="panel" class="hide">
-<div class="tabs"><button id="tabNews" class="on">Новости</button><button id="tabPhotos">Фото</button><button id="tabTimer">Таймер</button></div>
+<div class="tabs"><button id="tabNews" class="on">Новости</button><button id="tabPhotos">Фото</button><button id="tabTimer">Таймер</button><button id="tabPoll">Опрос</button></div>
 
 <div id="newsBox">
 <h2>Добавить новость</h2>
@@ -86,6 +86,16 @@ input[type=checkbox]{display:inline-block;width:auto;margin:0 8px 0 0}
 <input id="twhen" type="datetime-local">
 <button id="tgo">Запустить таймер</button>
 <button id="tstop" class="sec">Убрать таймер с сайта</button>
+</div>
+<div id="pollBox" class="hide">
+<h2>Опрос</h2>
+<p class="hint">Напиши вопрос и варианты ответов: каждый с новой строки, от 2 до 6. Опрос сразу появится на сайте. Голоса анонимные.</p>
+<div id="pcur" class="hint"></div>
+<input id="pq" maxlength="140" placeholder="Вопрос">
+<textarea id="po" rows="5" placeholder="Варианты, каждый с новой строки"></textarea>
+<button id="pgo">Запустить опрос</button>
+<button id="pclose" class="sec">Закрыть голосование</button>
+<button id="pdel" class="sec">Убрать опрос с сайта</button>
 </div>
 <div id="acct">
 <h2>Быстрый вход</h2>
@@ -133,7 +143,7 @@ function showPanel(session){
   const email=session?.user?.email?.toLowerCase();
   const ok=email===ADMIN;
   show('login',!ok);show('panel',ok);show('logoutBtn',ok);
-  if(ok){if(!shown){shown=true;msg('');loadNews();loadPhotos();loadTimer()}}
+  if(ok){if(!shown){shown=true;msg('');loadNews();loadPhotos();loadTimer();loadPoll()}}
   else msg(session?'Этот аккаунт не админ.':'Войди, чтобы управлять сайтом.',!!session);
 }
 $('sendBtn').onclick=async()=>{
@@ -163,9 +173,9 @@ $('logoutBtn').onclick=async()=>{await db.auth.signOut();location.reload()};
 
 /* ---------- вкладки ---------- */
 function tab(k){
-  ['News','Photos','Timer'].forEach(n=>{show(n.toLowerCase()+'Box',n===k);$('tab'+n).classList.toggle('on',n===k)});
+  ['News','Photos','Timer','Poll'].forEach(n=>{show(n.toLowerCase()+'Box',n===k);$('tab'+n).classList.toggle('on',n===k)});
 }
-['News','Photos','Timer'].forEach(n=>{$('tab'+n).onclick=()=>tab(n)});
+['News','Photos','Timer','Poll'].forEach(n=>{$('tab'+n).onclick=()=>tab(n)});
 
 /* ---------- помощники ---------- */
 // сжимает фото до 1600px, чтобы сайт грузился быстро
@@ -198,11 +208,11 @@ function removeFile(url){ // убираем файл из хранилища; е
   }catch(e){}
 }
 // кнопка удаления: нужно нажать два раза
-function armed(btn,fn){
-  let t;
+function armed(btn,fn,label){
+  let t;const old=btn.textContent;
   btn.onclick=()=>{
-    if(btn.dataset.arm){clearTimeout(t);fn();return}
-    btn.dataset.arm='1';const old=btn.textContent;btn.textContent='Точно удалить?';btn.classList.add('warn');
+    if(btn.dataset.arm){clearTimeout(t);delete btn.dataset.arm;btn.textContent=old;btn.classList.remove('warn');fn();return}
+    btn.dataset.arm='1';btn.textContent=label||'Точно удалить?';btn.classList.add('warn');
     t=setTimeout(()=>{delete btn.dataset.arm;btn.textContent=old;btn.classList.remove('warn')},3000);
   };
 }
@@ -355,6 +365,60 @@ $('tstop').onclick=async()=>{
   $('ttitle').value='';$('twhen').value='';
   msg('Таймер убран с сайта.');loadTimer();
 };
+
+/* ---------- опрос ---------- */
+let curPoll=null;
+async function loadPoll(){
+  const box=$('pcur');box.textContent='';
+  const {data,error}=await db.from('polls').select('*').order('created_at',{ascending:false}).limit(1);
+  if(error){box.textContent='Таблицы опроса ещё нет (см. инструкцию) — '+error.message;return}
+  curPoll=(data&&data[0])||null;
+  if(!curPoll){box.textContent='Сейчас опроса на сайте нет.';return}
+  const {data:res}=await db.rpc('poll_results',{p_id:curPoll.id});
+  const c=curPoll.options.map(()=>0);
+  (res||[]).forEach(r=>{if(r.option_index>=0&&r.option_index<c.length)c[r.option_index]=Number(r.votes)});
+  const t=c.reduce((x,y)=>x+y,0);
+  const h=document.createElement('b');h.textContent=curPoll.question+(curPoll.is_open?'':' (голосование закрыто)');
+  box.append(h);
+  curPoll.options.forEach((o,i)=>{
+    const d=document.createElement('div');
+    d.textContent=o+' — '+c[i]+' ('+(t?Math.round(c[i]/t*100):0)+'%)';
+    box.append(d);
+  });
+  const s=document.createElement('div');s.textContent='Всего голосов: '+t;box.append(s);
+}
+$('pgo').onclick=async()=>{
+  const q=$('pq').value.trim();
+  const opts=$('po').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  if(!q){msg('Напиши вопрос.',true);return}
+  if(opts.length<2||opts.length>6){msg('Нужно от 2 до 6 вариантов, каждый с новой строки.',true);return}
+  if(opts.some(o=>o.length>60)){msg('Вариант должен быть не длиннее 60 символов.',true);return}
+  const bt=$('pgo');
+  if(curPoll&&!bt.dataset.ok){
+    bt.dataset.ok='1';bt.textContent='Заменить текущий опрос? Нажми ещё раз';
+    setTimeout(()=>{delete bt.dataset.ok;bt.textContent='Запустить опрос'},4000);
+    return;
+  }
+  bt.disabled=true;msg('Запускаем…');
+  let r=await db.from('polls').delete().gte('id',0);
+  if(!r.error)r=await db.from('polls').insert({question:q,options:opts,is_open:true});
+  bt.disabled=false;delete bt.dataset.ok;bt.textContent='Запустить опрос';
+  if(r.error){msg(r.error.message,true);return}
+  $('pq').value='';$('po').value='';
+  msg('Опрос запущен! Он уже на сайте.');loadPoll();
+};
+$('pclose').onclick=async()=>{
+  if(!curPoll){msg('Опроса сейчас нет.',true);return}
+  const {data,error}=await db.from('polls').update({is_open:false}).eq('id',curPoll.id).select();
+  if(error){msg(error.message,true);return}
+  if(!data||!data.length){msg('Не получилось: нет прав на изменение опроса.',true);return}
+  msg('Голосование закрыто. Результаты остаются на сайте.');loadPoll();
+};
+armed($('pdel'),async()=>{
+  const {error}=await db.from('polls').delete().gte('id',0);
+  if(error){msg(error.message,true);return}
+  msg('Опрос убран с сайта.');loadPoll();
+},'Точно убрать?');
 
 db.auth.onAuthStateChange((_e,session)=>showPanel(session));
 try{
