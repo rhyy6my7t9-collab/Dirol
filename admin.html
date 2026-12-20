@@ -45,9 +45,13 @@ button.warn{background:#e5484d;color:#fff}
 
 <section id="login" class="hide">
 <h2>Вход администратора</h2>
-<p class="hint">Мы отправим на почту ссылку. Нажми на неё в письме — и ты внутри.</p>
-<input id="email" type="email" autocomplete="email" value="btavler.000@gmail.com" placeholder="Email">
-<button id="sendBtn">Получить ссылку для входа</button>
+<form id="loginForm">
+<input id="email" type="email" name="email" autocomplete="username" value="btavler.000@gmail.com" placeholder="Email">
+<input id="pass" type="password" name="password" autocomplete="current-password" placeholder="Пароль">
+<button type="submit">Войти</button>
+<button type="button" id="sendBtn" class="sec">Получить ссылку на почту</button>
+</form>
+<p class="hint">Если пароля ещё нет, нажми «Получить ссылку на почту», войди по ней и установи пароль внизу панели. После этого входить можно будет сразу.</p>
 </section>
 
 <section id="panel" class="hide">
@@ -80,6 +84,12 @@ button.warn{background:#e5484d;color:#fff}
 <button id="tgo">Запустить таймер</button>
 <button id="tstop" class="sec">Убрать таймер с сайта</button>
 </div>
+<div id="acct">
+<h2>Быстрый вход</h2>
+<p class="hint">Придумай пароль (от 8 символов). Потом можно входить сразу, без письма.</p>
+<input id="newPass" type="password" autocomplete="new-password" placeholder="Новый пароль">
+<button id="setPass" class="sec">Сохранить пароль</button>
+</div>
 </section>
 
 <p id="status">Загрузка…</p>
@@ -92,7 +102,7 @@ const SB='https://tkvyeujxwsnavdpaemqh.supabase.co';
 const KEY='sb_publishable_UcaXddeeqcHbJpiDrgtXnA_7gW_wART';
 const ADMIN='btavler.000@gmail.com';
 const BUCKET='news-images';
-const db=createClient(SB,KEY);
+const db=createClient(SB,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 const show=(id,on)=>$(id).classList.toggle('hide',!on);
 function msg(t,bad){const s=$('status');s.textContent=t;s.className=bad?'bad':''}
@@ -111,6 +121,22 @@ $('sendBtn').onclick=async()=>{
   msg('Отправляем ссылку…');
   const {error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:'https://rhyy6my7t9-collab.github.io/Dirol/admin.html'}});
   error?msg(error.message,true):msg('Письмо отправлено. Проверь почту.');
+};
+$('loginForm').onsubmit=async e=>{
+  e.preventDefault();
+  const email=$('email').value.trim().toLowerCase(),password=$('pass').value;
+  if(email!==ADMIN){msg('Неверный email администратора.',true);return}
+  if(!password){msg('Введи пароль или нажми «Получить ссылку на почту».',true);return}
+  msg('Входим…');
+  const {error}=await db.auth.signInWithPassword({email,password});
+  if(error)msg('Не получилось войти: '+error.message,true);
+};
+$('setPass').onclick=async()=>{
+  const p=$('newPass').value;
+  if(p.length<8){msg('Пароль должен быть не короче 8 символов.',true);return}
+  const {error}=await db.auth.updateUser({password:p});
+  if(error){msg(error.message,true);return}
+  $('newPass').value='';msg('Пароль сохранён. Теперь можно входить по нему.');
 };
 $('logoutBtn').onclick=async()=>{await db.auth.signOut();location.reload()};
 
