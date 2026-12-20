@@ -1,5 +1,9 @@
 
-/* DIROL TAMAGOTCHI — PIXEL UI */
+/* =========================================
+   DIROL TAMAGOTCHI — FULL CSS
+   Visual update for iPhone
+========================================= */
+
 :root {
   --dt-ink: #171126;
   --dt-deep: #21163a;
@@ -17,10 +21,18 @@
 }
 
 html.dt-lock,
-html.dt-lock body { overflow: hidden !important; }
+html.dt-lock body {
+  overflow: hidden !important;
+}
 
-.dt-root, .dt-root * { box-sizing: border-box; }
-.dt-root[hidden] { display: none !important; }
+.dt-root,
+.dt-root * {
+  box-sizing: border-box;
+}
+
+.dt-root[hidden] {
+  display: none !important;
+}
 
 .dt-root {
   position: fixed;
@@ -61,29 +73,25 @@ html.dt-lock body { overflow: hidden !important; }
   text-shadow: 2px 2px 0 var(--dt-ink), -1px -1px 0 var(--dt-ink);
 }
 
+/* ROOM */
 
 .dt-room {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background-color: #33254d;
+  background-color: transparent;
   background-position: center center;
-  background-size: contain;
+  background-size: cover;
   background-repeat: no-repeat;
   image-rendering: pixelated;
 }
 
+.dt-room::after {
+  display: none !important;
+  content: none !important;
 }
 
-.dt-room::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(180deg, rgba(15,9,29,.72), transparent 28%),
-    linear-gradient(0deg, rgba(15,9,29,.72), transparent 35%);
-}
+/* TOP PANEL */
 
 .dt-top {
   position: absolute;
@@ -97,7 +105,8 @@ html.dt-lock body { overflow: hidden !important; }
   border: 2px solid rgba(255,255,255,.72);
   border-radius: 10px;
   background: rgba(25,16,48,.88);
-  box-shadow: 0 4px 0 rgba(0,0,0,.35), inset 0 0 0 2px rgba(120,92,190,.35);
+  box-shadow: 0 4px 0 rgba(0,0,0,.35),
+    inset 0 0 0 2px rgba(120,92,190,.35);
   backdrop-filter: blur(5px);
 }
 
@@ -166,6 +175,8 @@ html.dt-lock body { overflow: hidden !important; }
   transition: width .3s steps(6);
 }
 
+/* NEEDS */
+
 .dt-needs {
   display: grid;
   grid-template-columns: repeat(5,minmax(0,1fr));
@@ -197,17 +208,27 @@ html.dt-lock body { overflow: hidden !important; }
   cursor: pointer;
 }
 
-.dt-need .dt-bar { height: 5px; }
-.dt-need .dt-bar i { background: linear-gradient(90deg,#58d8ff,#76f0a3); }
-.dt-need .dt-bar.low i { background: linear-gradient(90deg,#ff4d72,#ffb34e); }
+.dt-need .dt-bar {
+  height: 5px;
+}
+
+.dt-need .dt-bar i {
+  background: linear-gradient(90deg,#58d8ff,#76f0a3);
+}
+
+.dt-need .dt-bar.low i {
+  background: linear-gradient(90deg,#ff4d72,#ffb34e);
+}
+
+/* CHARACTER */
 
 .dt-stage {
   position: absolute;
   z-index: 2;
   left: 50%;
-  top: 52%;
-  width: min(58vw,340px);
-  height: min(58vh,510px);
+  top: 54%;
+  width: min(44vw,230px);
+  height: min(42vh,340px);
   transform: translate(-50%,-42%);
   pointer-events: none;
 }
@@ -216,11 +237,11 @@ html.dt-lock body { overflow: hidden !important; }
   position: absolute;
   left: 50%;
   bottom: 1%;
-  width: 72%;
-  height: 6%;
+  width: 65%;
+  height: 5%;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: rgba(0,0,0,.38);
+  background: rgba(0,0,0,.28);
   filter: blur(2px);
 }
 
@@ -244,18 +265,55 @@ html.dt-lock body { overflow: hidden !important; }
   pointer-events: none;
 }
 
-.dt-char.a-idle2 { animation: dt-sway 4s ease-in-out infinite; }
-.dt-char.a-idle3 { animation: dt-tilt 3.8s ease-in-out infinite; }
-.dt-char.a-sleep { animation: dt-sleep 3.2s ease-in-out infinite; }
-.dt-char.m-angry { animation: dt-angry .5s steps(2) infinite; }
-.dt-char.m-sad { animation: dt-sad 2.4s ease-in-out infinite; }
-.dt-char.m-dirty { filter: sepia(.25) saturate(.8); }
-.dt-char.a-eat { animation: dt-eat .35s steps(2) infinite; }
-.dt-char.a-drink { animation: dt-drink 1s ease-in-out infinite; }
-.dt-char.a-wash { animation: dt-wash .45s steps(2) infinite; }
-.dt-char.a-play { animation: dt-play .6s steps(2) infinite; }
-.dt-char.a-touch { animation: dt-touch .45s steps(5) 1; }
-.dt-char.a-joy { animation: dt-hop .55s steps(5) 3; }
+.dt-char.a-idle2 {
+  animation: dt-sway 4s ease-in-out infinite;
+}
+
+.dt-char.a-idle3 {
+  animation: dt-tilt 3.8s ease-in-out infinite;
+}
+
+.dt-char.a-sleep {
+  animation: dt-sleep 3.2s ease-in-out infinite;
+}
+
+.dt-char.m-angry {
+  animation: dt-angry .5s steps(2) infinite;
+}
+
+.dt-char.m-sad {
+  animation: dt-sad 2.4s ease-in-out infinite;
+}
+
+.dt-char.m-dirty {
+  filter: sepia(.25) saturate(.8);
+}
+
+.dt-char.a-eat {
+  animation: dt-eat .35s steps(2) infinite;
+}
+
+.dt-char.a-drink {
+  animation: dt-drink 1s ease-in-out infinite;
+}
+
+.dt-char.a-wash {
+  animation: dt-wash .45s steps(2) infinite;
+}
+
+.dt-char.a-play {
+  animation: dt-play .6s steps(2) infinite;
+}
+
+.dt-char.a-touch {
+  animation: dt-touch .45s steps(5) 1;
+}
+
+.dt-char.a-joy {
+  animation: dt-hop .55s steps(5) 3;
+}
+
+/* EFFECTS */
 
 .dt-fx {
   position: absolute;
@@ -264,31 +322,114 @@ html.dt-lock body { overflow: hidden !important; }
   pointer-events: none;
 }
 
-.dt-fx .dt-fly { animation: dt-fly 2.7s ease-in-out infinite; }
-.dt-rise { animation: dt-rise 1.4s ease-out forwards; }
-.dt-fall { animation: dt-fall .9s ease-in forwards; }
-.dt-pop { animation: dt-pop .7s steps(5) forwards; }
-.dt-blinkfx { animation: dt-blink 1.1s steps(2) infinite; }
-.dt-glow-ph { filter: drop-shadow(0 0 8px #74dfff); }
+.dt-fx .dt-fly {
+  animation: dt-fly 2.7s ease-in-out infinite;
+}
 
-@keyframes dt-glow { 50% { filter: brightness(1.7); } }
-@keyframes dt-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.018,1.025); } }
-@keyframes dt-sway { 0%,100% { transform: rotate(-1deg); } 50% { transform: rotate(1deg); } }
-@keyframes dt-tilt { 0%,100% { transform: rotate(0); } 35% { transform: rotate(2deg); } 70% { transform: rotate(-1.5deg); } }
-@keyframes dt-sleep { 0%,100% { transform: rotate(-1deg) translateY(1%); } 50% { transform: rotate(1deg) translateY(1.5%); } }
-@keyframes dt-angry { 50% { transform: translateX(2px); } }
-@keyframes dt-sad { 0%,100% { transform: scale(1,.985) translateY(1%); } 50% { transform: scale(1,.96) translateY(2%); } }
-@keyframes dt-eat { 50% { transform: scale(1.02,.98) translateY(1%); } }
-@keyframes dt-drink { 40%,60% { transform: rotate(-3deg) translateY(1%); } }
-@keyframes dt-wash { to { transform: translateX(1.5%) rotate(1deg); } }
-@keyframes dt-play { to { transform: translateY(-1%) rotate(1deg); } }
-@keyframes dt-touch { 30% { transform: scale(1.06,.92); } 65% { transform: scale(.97,1.06) translateY(-3%); } }
-@keyframes dt-hop { 50% { transform: translateY(-7%); } }
-@keyframes dt-rise { to { opacity: 0; transform: translateY(-28px); } }
-@keyframes dt-fall { to { opacity: 0; transform: translateY(34px) rotate(35deg); } }
-@keyframes dt-pop { 0% { opacity: 0; transform: scale(.3); } 45% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(.7); } }
-@keyframes dt-blink { 50% { opacity: .35; transform: translateY(-4px); } }
-@keyframes dt-fly { 25% { transform: translate(14px,-8px); } 50% { transform: translate(25px,6px); } 75% { transform: translate(-12px,12px); } }
+.dt-rise {
+  animation: dt-rise 1.4s ease-out forwards;
+}
+
+.dt-fall {
+  animation: dt-fall .9s ease-in forwards;
+}
+
+.dt-pop {
+  animation: dt-pop .7s steps(5) forwards;
+}
+
+.dt-blinkfx {
+  animation: dt-blink 1.1s steps(2) infinite;
+}
+
+.dt-glow-ph {
+  filter: drop-shadow(0 0 8px #74dfff);
+}
+
+@keyframes dt-glow {
+  50% { filter: brightness(1.7); }
+}
+
+@keyframes dt-breathe {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.018,1.025); }
+}
+
+@keyframes dt-sway {
+  0%,100% { transform: rotate(-1deg); }
+  50% { transform: rotate(1deg); }
+}
+
+@keyframes dt-tilt {
+  0%,100% { transform: rotate(0); }
+  35% { transform: rotate(2deg); }
+  70% { transform: rotate(-1.5deg); }
+}
+
+@keyframes dt-sleep {
+  0%,100% { transform: rotate(-1deg) translateY(1%); }
+  50% { transform: rotate(1deg) translateY(1.5%); }
+}
+
+@keyframes dt-angry {
+  50% { transform: translateX(2px); }
+}
+
+@keyframes dt-sad {
+  0%,100% { transform: scale(1,.985) translateY(1%); }
+  50% { transform: scale(1,.96) translateY(2%); }
+}
+
+@keyframes dt-eat {
+  50% { transform: scale(1.02,.98) translateY(1%); }
+}
+
+@keyframes dt-drink {
+  40%,60% { transform: rotate(-3deg) translateY(1%); }
+}
+
+@keyframes dt-wash {
+  to { transform: translateX(1.5%) rotate(1deg); }
+}
+
+@keyframes dt-play {
+  to { transform: translateY(-1%) rotate(1deg); }
+}
+
+@keyframes dt-touch {
+  30% { transform: scale(1.06,.92); }
+  65% { transform: scale(.97,1.06) translateY(-3%); }
+}
+
+@keyframes dt-hop {
+  50% { transform: translateY(-7%); }
+}
+
+@keyframes dt-rise {
+  to { opacity: 0; transform: translateY(-28px); }
+}
+
+@keyframes dt-fall {
+  to { opacity: 0; transform: translateY(34px) rotate(35deg); }
+}
+
+@keyframes dt-pop {
+  0% { opacity: 0; transform: scale(.3); }
+  45% { opacity: 1; transform: scale(1.2); }
+  100% { opacity: 0; transform: scale(.7); }
+}
+
+@keyframes dt-blink {
+  50% { opacity: .35; transform: translateY(-4px); }
+}
+
+@keyframes dt-fly {
+  25% { transform: translate(14px,-8px); }
+  50% { transform: translate(25px,6px); }
+  75% { transform: translate(-12px,12px); }
+}
+
+/* SPEECH BUBBLE */
 
 .dt-bubble {
   position: absolute;
@@ -307,7 +448,8 @@ html.dt-lock body { overflow: hidden !important; }
   text-align: center;
   opacity: 0;
   visibility: hidden;
-  transition: opacity .18s steps(3),transform .18s steps(3),visibility .18s;
+  transition: opacity .18s steps(3),
+    transform .18s steps(3),visibility .18s;
 }
 
 .dt-bubble.on {
@@ -315,6 +457,8 @@ html.dt-lock body { overflow: hidden !important; }
   visibility: visible;
   transform: translate(-50%,0) scale(1);
 }
+
+/* TOP ICONS */
 
 .dt-icons {
   position: absolute;
@@ -360,6 +504,8 @@ html.dt-lock body { overflow: hidden !important; }
   font-size: 8px;
 }
 
+/* ACTION BUTTONS */
+
 .dt-btns {
   position: absolute;
   z-index: 8;
@@ -385,16 +531,34 @@ html.dt-lock body { overflow: hidden !important; }
   border: 2px solid rgba(255,255,255,.9);
   border-radius: 8px;
   background: linear-gradient(180deg,#7652c8,#49318b);
-  box-shadow: 0 4px 0 #21143f,inset 0 0 0 2px rgba(255,255,255,.12);
+  box-shadow: 0 4px 0 #21143f,
+    inset 0 0 0 2px rgba(255,255,255,.12);
   font-size: clamp(6px,1.8vw,9px);
   text-align: center;
 }
 
-.dt-btn .dt-spr { max-width: 28px; max-height: 28px; }
-.dt-btn.b1 { background: linear-gradient(180deg,#df8a3c,#98512a); }
-.dt-btn.b2 { background: linear-gradient(180deg,#4d9ce8,#2854a2); }
-.dt-btn.b3 { background: linear-gradient(180deg,#43b9c9,#247183); }
-.dt-btn.b4 { background: linear-gradient(180deg,#9b72dc,#60419a); }
+.dt-btn .dt-spr {
+  max-width: 28px;
+  max-height: 28px;
+}
+
+.dt-btn.b1 {
+  background: linear-gradient(180deg,#df8a3c,#98512a);
+}
+
+.dt-btn.b2 {
+  background: linear-gradient(180deg,#4d9ce8,#2854a2);
+}
+
+.dt-btn.b3 {
+  background: linear-gradient(180deg,#43b9c9,#247183);
+}
+
+.dt-btn.b4 {
+  background: linear-gradient(180deg,#9b72dc,#60419a);
+}
+
+/* NOTIFICATIONS */
 
 .dt-toast {
   position: absolute;
@@ -464,7 +628,11 @@ html.dt-lock body { overflow: hidden !important; }
   animation: dt-flash .45s steps(3) forwards;
 }
 
-@keyframes dt-flash { to { opacity: 0; } }
+@keyframes dt-flash {
+  to { opacity: 0; }
+}
+
+/* GAME OPEN BUTTON */
 
 .dt-pill {
   position: fixed;
@@ -484,6 +652,8 @@ html.dt-lock body { overflow: hidden !important; }
   cursor: pointer;
 }
 
+/* MODALS */
+
 .dt-modal {
   position: absolute;
   z-index: 40;
@@ -491,7 +661,8 @@ html.dt-lock body { overflow: hidden !important; }
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: max(16px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom));
+  padding: max(16px,env(safe-area-inset-top)) 12px
+    max(16px,env(safe-area-inset-bottom));
   background: rgba(9,5,20,.78);
   backdrop-filter: blur(4px);
 }
@@ -505,7 +676,8 @@ html.dt-lock body { overflow: hidden !important; }
   border: 3px solid #fff;
   border-radius: 10px;
   background: linear-gradient(160deg,#38265f,#1c1532);
-  box-shadow: 0 7px 0 rgba(0,0,0,.45),inset 0 0 0 3px rgba(159,125,255,.25);
+  box-shadow: 0 7px 0 rgba(0,0,0,.45),
+    inset 0 0 0 3px rgba(159,125,255,.25);
   -webkit-overflow-scrolling: touch;
 }
 
@@ -538,6 +710,8 @@ html.dt-lock body { overflow: hidden !important; }
   flex: 1 1 110px;
   padding: 10px;
 }
+
+/* SKIN SHOP */
 
 .dt-skins {
   display: grid;
@@ -578,7 +752,9 @@ html.dt-lock body { overflow: hidden !important; }
   box-shadow: inset 0 0 0 2px rgba(255,217,90,.25);
 }
 
-.dt-card.lock { opacity: .86; }
+.dt-card.lock {
+  opacity: .86;
+}
 
 .dt-card em {
   display: inline-flex;
@@ -589,7 +765,11 @@ html.dt-lock body { overflow: hidden !important; }
   font-style: normal;
 }
 
-.dt-card em.ok { color: var(--dt-green); }
+.dt-card em.ok {
+  color: var(--dt-green);
+}
+
+/* TASKS AND SETTINGS */
 
 .dt-task,
 .dt-set {
@@ -626,7 +806,12 @@ html.dt-lock body { overflow: hidden !important; }
   font-size: 7px;
 }
 
-.dt-toggle.off { background: #5a4b70; opacity: .75; }
+.dt-toggle.off {
+  background: #5a4b70;
+  opacity: .75;
+}
+
+/* LOADING */
 
 .dt-load {
   position: absolute;
@@ -651,30 +836,88 @@ html.dt-lock body { overflow: hidden !important; }
   50% { transform: scale(1.18) rotate(8deg); }
 }
 
+/* IPHONE */
+
 @media (max-width:390px) {
-  .dt-top { left: 7px; right: 7px; padding: 8px; }
-  .dt-name { font-size: 11px; }
-  .dt-lvl { font-size: 6px; }
-  .dt-need { font-size: 5px; padding: 4px 2px; }
-  .dt-stage {
-    width: min(68vw,300px);
-    height: min(52vh,420px);
-    top: 54%;
+  .dt-top {
+    left: 7px;
+    right: 7px;
+    padding: 8px;
   }
-  .dt-icons { right: 8px; gap: 4px; }
-  .dt-ibtn { min-width: 31px; min-height: 29px; padding: 5px; font-size: 6px; }
-  .dt-btns { left: 7px; right: 7px; gap: 5px; }
-  .dt-btn { min-height: 58px; }
-  .dt-btn .dt-spr { max-width: 24px; max-height: 24px; }
+
+  .dt-name {
+    font-size: 11px;
+  }
+
+  .dt-lvl {
+    font-size: 6px;
+  }
+
+  .dt-need {
+    font-size: 5px;
+    padding: 4px 2px;
+  }
+
+  .dt-stage {
+    width: 42vw;
+    height: 38vh;
+    top: 55%;
+  }
+
+  .dt-icons {
+    right: 8px;
+    gap: 4px;
+  }
+
+  .dt-ibtn {
+    min-width: 31px;
+    min-height: 29px;
+    padding: 5px;
+    font-size: 6px;
+  }
+
+  .dt-btns {
+    left: 7px;
+    right: 7px;
+    gap: 5px;
+  }
+
+  .dt-btn {
+    min-height: 58px;
+  }
+
+  .dt-btn .dt-spr {
+    max-width: 24px;
+    max-height: 24px;
+  }
 }
 
+/* SHORT SCREENS */
+
 @media (max-height:650px) {
-  .dt-top { padding: 6px 8px; }
-  .dt-needs { margin-top: 5px; }
-  .dt-stage { top: 53%; height: 48vh; }
-  .dt-btn { min-height: 52px; }
-  .dt-btns { bottom: max(8px,env(safe-area-inset-bottom)); }
+  .dt-top {
+    padding: 6px 8px;
+  }
+
+  .dt-needs {
+    margin-top: 5px;
+  }
+
+  .dt-stage {
+    top: 53%;
+    height: 38vh;
+  }
+
+  .dt-btn {
+    min-height: 52px;
+  }
+
+  .dt-btns {
+    bottom: max(8px,env(safe-area-inset-bottom));
+  }
 }
+
+/* ACCESSIBILITY */
 
 @media (prefers-reduced-motion:reduce) {
   .dt-root *,
