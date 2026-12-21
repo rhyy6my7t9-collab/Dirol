@@ -137,6 +137,7 @@ html.dt-lock, html.dt-lock body { overflow: hidden !important; }
   65% { transform: translateY(-4%) rotate(-55deg); }
   100% { transform: translateY(-22%) rotate(-90deg); }
 }
+@keyframes dt-smoke { 0% { transform: translate(0, 0) scale(.5); opacity: .9; } 100% { transform: translate(12px, -78px) scale(2.4); opacity: 0; } }
 @keyframes dt-ghost { 0%, 100% { transform: translateY(0); opacity: .95; } 50% { transform: translateY(-14px); opacity: .55; } }
 
 .dt-char.a-idle1 { animation: dt-breathe 3s ease-in-out infinite; }
@@ -147,6 +148,7 @@ html.dt-lock, html.dt-lock body { overflow: hidden !important; }
 .dt-char.a-drink { animation: dt-sip 1.2s ease-in-out infinite; }
 .dt-char.a-wash { animation: dt-shake .3s steps(2) infinite; }
 .dt-char.a-play { animation: dt-playbob .6s steps(2) infinite; }
+.dt-char.a-smoke { animation: dt-bob 1.8s steps(4) infinite; }
 .dt-char.a-touch { animation: dt-hop .62s steps(6) 1; }
 .dt-char.a-joy { animation: dt-hop .5s steps(5) 3; }
 .dt-char.m-sad { animation: dt-sad 3s ease-in-out infinite; }
@@ -160,6 +162,7 @@ html.dt-lock, html.dt-lock body { overflow: hidden !important; }
 .dt-char.m-dirty .dt-skin { filter: sepia(.45) saturate(.85) brightness(.92); }
 .dt-char.a-die .dt-skin, .dt-char.a-dead .dt-skin { filter: grayscale(1) brightness(.65); }
 
+.dt-smoke { animation: dt-smoke 1.9s linear forwards; }
 .dt-ghost { animation: dt-ghost 2.6s ease-in-out infinite; }
 
 /* ---------- эффекты ---------- */
@@ -310,8 +313,8 @@ html.dt-lock, html.dt-lock body { overflow: hidden !important; }
   right: 8px;
   bottom: max(12px, env(safe-area-inset-bottom));
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 5px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
 }
 .dt-btn {
   display: flex;
@@ -334,6 +337,7 @@ html.dt-lock, html.dt-lock body { overflow: hidden !important; }
 .dt-btn.b3 { background: #268c9b; }
 .dt-btn.b4 { background: #7046c8; }
 .dt-btn.b5 { background: #2f7fd0; }
+.dt-btn.b6 { background: #3d8f3d; }
 .dt-btn:active, .dt-ibtn:active { transform: translateY(2px); }
 .dt-root.is-dead .dt-btns { opacity: .4; pointer-events: none; }
 
@@ -563,7 +567,7 @@ html.dt-lock, html.dt-lock body { overflow: hidden !important; }
   .dt-name { font-size: 10px; }
   .dt-need { font-size: 5px; }
   .dt-btns { left: 6px; right: 6px; gap: 4px; }
-  .dt-btn { min-height: 54px; font-size: 5px; }
+  .dt-btn { min-height: 54px; font-size: 5px; letter-spacing: -.3px; }
 }
 @media (max-height: 650px) {
   .dt-btn { min-height: 48px; }
