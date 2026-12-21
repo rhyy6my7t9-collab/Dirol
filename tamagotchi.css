@@ -137,7 +137,7 @@ html.dt-lock, html.dt-lock body { overflow: hidden !important; }
   65% { transform: translateY(-4%) rotate(-55deg); }
   100% { transform: translateY(-22%) rotate(-90deg); }
 }
-@keyframes dt-smoke { 0% { transform: translate(0, 0) scale(.5); opacity: .9; } 100% { transform: translate(12px, -78px) scale(2.4); opacity: 0; } }
+@keyframes dt-smoke { 0% { transform: translate(0, 0) scale(.5); opacity: .9; } 100% { transform: translate(-6px, -70px) scale(2); opacity: 0; } }
 @keyframes dt-ghost { 0%, 100% { transform: translateY(0); opacity: .95; } 50% { transform: translateY(-14px); opacity: .55; } }
 
 .dt-char.a-idle1 { animation: dt-breathe 3s ease-in-out infinite; }
@@ -162,6 +162,7 @@ html.dt-lock, html.dt-lock body { overflow: hidden !important; }
 .dt-char.m-dirty .dt-skin { filter: sepia(.45) saturate(.85) brightness(.92); }
 .dt-char.a-die .dt-skin, .dt-char.a-dead .dt-skin { filter: grayscale(1) brightness(.65); }
 
+.dt-cig { position: absolute; z-index: 3; transform: translate(-50%, -50%); pointer-events: none; }
 .dt-smoke { animation: dt-smoke 1.9s linear forwards; }
 .dt-ghost { animation: dt-ghost 2.6s ease-in-out infinite; }
 
