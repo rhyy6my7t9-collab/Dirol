@@ -942,4 +942,5 @@ else if (location.hash === '#games') openHub();
 
 window.DirolTama = { open: openGame, close: closeGame, games: openHub };
 
+
 })();
