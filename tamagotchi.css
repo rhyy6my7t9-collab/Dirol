@@ -1,17 +1,15 @@
+/* DIROL TAMAGOTCHI - стили (версия 2) */
 
 :root {
   --dt-font: "Press Start 2P", "Courier New", monospace;
-  --dt-ink: #171126;
-  --dt-purple: #7046c8;
   --dt-white: #fff;
   --dt-gold: #ffd95a;
   --dt-cyan: #7de8ff;
+  --dt-red: #ff3b5c;
+  --dt-green: #71e9a1;
 }
 
-.dt-root,
-.dt-root * {
-  box-sizing: border-box;
-}
+.dt-root, .dt-root * { box-sizing: border-box; }
 
 .dt-root {
   position: fixed;
@@ -19,79 +17,222 @@
   width: 100%;
   height: 100%;
   height: 100dvh;
+  z-index: 2147483000;
   overflow: hidden;
   isolation: isolate;
-  background: transparent;
+  background: #120c1f;
   color: var(--dt-white);
   font-family: var(--dt-font);
   -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
 }
+.dt-root[hidden], .dt-hub[hidden], .dt-pill[hidden] { display: none !important; }
 
+.dt-root button, .dt-hub button, .dt-pill {
+  font-family: var(--dt-font);
+  color: var(--dt-white);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.dt-px { font-family: var(--dt-font); }
+
+html.dt-lock, html.dt-lock body { overflow: hidden !important; }
+
+/* ---------- комната ---------- */
+
+/* размытый фон: заполняет экран, чтобы по бокам не было пустых полос */
 .dt-room {
   position: absolute;
-  inset: 0;
+  inset: -24px;
   z-index: 0;
-  background-color: transparent !important;
-  background-image: url("tama/room.png");
-  background-position: center center !important;
-  background-size: cover !important;
-  background-repeat: no-repeat !important;
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  filter: blur(12px) brightness(.4);
+}
+
+/* чёткая комната, видна целиком; размеры ставит скрипт */
+.dt-world {
+  position: absolute;
+  z-index: 1;
+}
+.dt-roomimg {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
   image-rendering: pixelated;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .18);
 }
+.dt-root.is-dead .dt-roomimg { filter: grayscale(.85) brightness(.5); transition: filter 1s; }
 
-.dt-room::before,
-.dt-room::after {
-  display: none !important;
-  content: none !important;
-  background: none !important;
-}
-
+/* рамка персонажа; ноги ровно на линии пола */
 .dt-stage {
   position: absolute;
   z-index: 2;
-  left: 50% !important;
-  top: 53% !important;
-  width: min(36vw, 190px) !important;
-  height: min(36vh, 280px) !important;
-  transform: translate(-50%, -42%) !important;
+  transform: translate(-50%, -100%);
   pointer-events: none;
 }
-
+.dt-shadowfloor {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 34%;
+  height: 4%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .35);
+}
 .dt-char {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  left: 18.75%;
+  top: 10.714%;
+  width: 62.5%;
+  height: 89.286%;
   transform-origin: 50% 100%;
   pointer-events: auto;
   animation: dt-breathe 3s ease-in-out infinite;
 }
-
 .dt-skin {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain !important;
+  object-fit: contain;
+  object-position: 50% 100%;
   image-rendering: pixelated;
   pointer-events: none;
 }
-
-.dt-shadowfloor {
+.dt-fx {
   position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 65%;
-  height: 5%;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: rgba(0,0,0,.2);
+  inset: 0;
+  pointer-events: none;
 }
 
-@keyframes dt-breathe {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.02, 1.025); }
+/* ---------- картинки-пиксели ---------- */
+
+.dt-spr { image-rendering: pixelated; display: inline-block; vertical-align: middle; }
+.dt-fx .dt-spr { position: absolute; display: block; pointer-events: none; }
+
+/* ---------- анимации персонажа ---------- */
+
+@keyframes dt-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02, 1.025); } }
+@keyframes dt-sway { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.4deg); } }
+@keyframes dt-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.8%); } }
+@keyframes dt-sleepy { 0%, 100% { transform: rotate(-2deg) translateY(.5%); } 50% { transform: rotate(-3.5deg) translateY(1.5%); } }
+@keyframes dt-chew { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-1.5%) scale(1.02, .98); } }
+@keyframes dt-sip { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-4deg) translateY(-1%); } }
+@keyframes dt-shake { 0%, 100% { transform: translateX(-2%); } 50% { transform: translateX(2%); } }
+@keyframes dt-playbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.4%); } }
+@keyframes dt-hop { 0% { transform: translateY(0) scale(1.03, .96); } 40% { transform: translateY(-9%) scale(.97, 1.04); } 80% { transform: translateY(0) scale(1.03, .96); } 100% { transform: translateY(0) scale(1); } }
+@keyframes dt-sad { 0%, 100% { transform: scale(1, .975) translateY(1%); } 50% { transform: scale(1, .96) translateY(1.8%); } }
+@keyframes dt-angry { 0%, 100% { transform: translateX(-1.2%); } 50% { transform: translateX(1.2%); } }
+@keyframes dt-die {
+  0% { transform: translateY(0) rotate(0); }
+  15% { transform: translateY(-5%) rotate(5deg); }
+  35% { transform: translateY(0) rotate(-6deg); }
+  65% { transform: translateY(-4%) rotate(-55deg); }
+  100% { transform: translateY(-22%) rotate(-90deg); }
 }
+@keyframes dt-ghost { 0%, 100% { transform: translateY(0); opacity: .95; } 50% { transform: translateY(-14px); opacity: .55; } }
+
+.dt-char.a-idle1 { animation: dt-breathe 3s ease-in-out infinite; }
+.dt-char.a-idle2 { animation: dt-sway 3.6s ease-in-out infinite; }
+.dt-char.a-idle3 { animation: dt-bob 2.2s steps(4) infinite; }
+.dt-char.a-sleep { animation: dt-sleepy 4s ease-in-out infinite; }
+.dt-char.a-eat { animation: dt-chew .5s steps(2) infinite; }
+.dt-char.a-drink { animation: dt-sip 1.2s ease-in-out infinite; }
+.dt-char.a-wash { animation: dt-shake .3s steps(2) infinite; }
+.dt-char.a-play { animation: dt-playbob .6s steps(2) infinite; }
+.dt-char.a-touch { animation: dt-hop .62s steps(6) 1; }
+.dt-char.a-joy { animation: dt-hop .5s steps(5) 3; }
+.dt-char.m-sad { animation: dt-sad 3s ease-in-out infinite; }
+.dt-char.m-angry { animation: dt-angry .22s steps(2) infinite; }
+.dt-char.a-die { animation: dt-die 1.6s ease-in forwards; }
+.dt-char.a-dead { animation: none; transform: translateY(-22%) rotate(-90deg); }
+
+.dt-char.a-sleep .dt-skin { filter: brightness(.72) saturate(.8); }
+.dt-char.m-sad .dt-skin { filter: saturate(.7) brightness(.92); }
+.dt-char.m-angry .dt-skin { filter: saturate(1.5) drop-shadow(0 0 4px var(--dt-red)); }
+.dt-char.m-dirty .dt-skin { filter: sepia(.45) saturate(.85) brightness(.92); }
+.dt-char.a-die .dt-skin, .dt-char.a-dead .dt-skin { filter: grayscale(1) brightness(.65); }
+
+.dt-ghost { animation: dt-ghost 2.6s ease-in-out infinite; }
+
+/* ---------- эффекты ---------- */
+
+@keyframes dt-rise { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-60px); opacity: 0; } }
+@keyframes dt-fall { from { transform: translateY(0); opacity: 1; } to { transform: translateY(46px); opacity: 0; } }
+@keyframes dt-pop { 0% { transform: scale(0); opacity: 0; } 30% { transform: scale(1.25); opacity: 1; } 70% { transform: scale(1); opacity: 1; } 100% { transform: scale(.4); opacity: 0; } }
+@keyframes dt-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .25; } }
+@keyframes dt-flyloop {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(16px, -9px); }
+  50% { transform: translate(4px, -18px); }
+  75% { transform: translate(-14px, -6px); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes dt-glow { 0% { filter: brightness(1); } 100% { filter: brightness(1.5); } }
+@keyframes dt-lvl { 0% { transform: translate(-50%, 0) scale(.4); opacity: 0; } 25% { transform: translate(-50%, -10px) scale(1.15); opacity: 1; } 70% { transform: translate(-50%, -16px) scale(1); opacity: 1; } 100% { transform: translate(-50%, -40px) scale(1); opacity: 0; } }
+@keyframes dt-flashk { from { opacity: .85; } to { opacity: 0; } }
+@keyframes dt-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+.dt-rise { animation: dt-rise 1.4s steps(10) forwards; }
+.dt-fall { animation: dt-fall .9s steps(8) forwards; }
+.dt-pop { animation: dt-pop 1s steps(6) forwards; }
+.dt-blinkfx { animation: dt-blink 1s steps(2) infinite; }
+.dt-fly { animation: dt-flyloop 1.4s steps(8) infinite; }
+
+.dt-float {
+  position: absolute;
+  z-index: 15;
+  left: 50%;
+  top: 44%;
+  margin-left: -40px;
+  color: var(--dt-gold);
+  font-size: 12px;
+  white-space: nowrap;
+  text-shadow: 2px 2px 0 #000;
+  pointer-events: none;
+}
+.dt-levelup {
+  position: absolute;
+  z-index: 16;
+  left: 50%;
+  top: 38%;
+  color: var(--dt-gold);
+  font-size: 18px;
+  white-space: nowrap;
+  text-shadow: 3px 3px 0 #000;
+  pointer-events: none;
+  animation: dt-lvl 1.8s steps(12) forwards;
+}
+.dt-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: #fff;
+  pointer-events: none;
+  animation: dt-flashk .45s steps(5) forwards;
+}
+.dt-load {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: #120c1f;
+  font-size: 10px;
+}
+.dt-load .dt-spr { animation: dt-bounce .6s steps(3) infinite; }
+
+/* ---------- верхняя панель ---------- */
 
 .dt-top {
   position: absolute;
@@ -100,29 +241,14 @@
   left: 8px;
   right: 8px;
   padding: 9px;
-  border: 2px solid rgba(255,255,255,.8);
+  border: 2px solid rgba(255, 255, 255, .8);
   border-radius: 8px;
-  background: rgba(35,24,59,.9);
+  background: rgba(35, 24, 59, .92);
 }
-
-.dt-r1 {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.dt-name {
-  font-size: 12px;
-  color: var(--dt-cyan);
-}
-
-.dt-lvl,
-.dt-xp {
-  margin-top: 5px;
-  font-size: 8px;
-}
-
+.dt-r1 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dt-name { font-size: 12px; color: var(--dt-cyan); }
+.dt-lvl, .dt-xp { margin-top: 5px; font-size: 8px; }
+.dt-xp .dt-bar { margin-top: 4px; }
 .dt-bal {
   display: flex;
   align-items: center;
@@ -132,61 +258,50 @@
   border-radius: 5px;
   color: var(--dt-gold);
   background: #39284e;
+  font-size: 10px;
 }
-
-.dt-needs {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 5px;
-  margin-top: 8px;
-}
-
+.dt-needs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
 .dt-need {
   min-width: 0;
   padding: 5px 3px;
-  border: 1px solid rgba(255,255,255,.45);
+  border: 1px solid rgba(255, 255, 255, .45);
   border-radius: 4px;
   background: #51416f;
   font-size: 6px;
+  text-align: center;
 }
+.dt-need span { display: block; margin-bottom: 4px; }
+.dt-need.tap { border-color: #7de8ff; }
+.dt-bar { height: 6px; overflow: hidden; border: 1px solid #fff; background: #292039; }
+.dt-bar i { display: block; height: 100%; background: var(--dt-green); }
+.dt-bar.low i { background: var(--dt-red); animation: dt-blink .8s steps(2) infinite; }
 
-.dt-need span {
-  display: block;
-  margin-bottom: 4px;
-}
-
-.dt-bar {
-  height: 6px;
-  overflow: hidden;
-  border: 1px solid #fff;
-  background: #292039;
-}
-
-.dt-bar i {
-  display: block;
-  height: 100%;
-  background: #71e9a1;
-}
-
-.dt-icons {
-  position: absolute;
-  z-index: 7;
-  top: max(10px, env(safe-area-inset-top));
-  right: 10px;
-  display: flex;
-  gap: 5px;
-  transform: translateY(calc(100% + 12px));
-}
-
+.dt-icons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
 .dt-ibtn {
-  min-width: 34px;
-  min-height: 32px;
+  position: relative;
+  min-height: 30px;
   padding: 5px;
   border: 2px solid #fff;
   border-radius: 5px;
   background: #493477;
   font-size: 7px;
 }
+.dt-ibtn b {
+  position: absolute;
+  top: -8px;
+  right: -5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: 8px;
+  background: var(--dt-red);
+  font-size: 7px;
+}
+
+/* ---------- нижние кнопки (5 штук) ---------- */
 
 .dt-btns {
   position: absolute;
@@ -195,10 +310,9 @@
   right: 8px;
   bottom: max(12px, env(safe-area-inset-bottom));
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
 }
-
 .dt-btn {
   display: flex;
   min-width: 0;
@@ -207,58 +321,49 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  padding: 6px 3px;
+  padding: 6px 2px;
   border: 2px solid #fff;
   border-radius: 7px;
   background: #7046c8;
   box-shadow: 0 4px 0 #30204f;
-  font-size: 7px;
+  font-size: 6px;
 }
-
-.dt-btn .dt-spr {
-  max-width: 26px;
-  max-height: 26px;
-  object-fit: contain;
-  image-rendering: pixelated;
-}
-
+.dt-btn .dt-spr { max-width: 24px; max-height: 26px; object-fit: contain; }
 .dt-btn.b1 { background: #ad652f; }
 .dt-btn.b2 { background: #386cb2; }
 .dt-btn.b3 { background: #268c9b; }
 .dt-btn.b4 { background: #7046c8; }
+.dt-btn.b5 { background: #2f7fd0; }
+.dt-btn:active, .dt-ibtn:active { transform: translateY(2px); }
+.dt-root.is-dead .dt-btns { opacity: .4; pointer-events: none; }
 
-.dt-btn:active,
-.dt-ibtn:active {
-  transform: translateY(2px);
-}
+/* ---------- облачко, подсказка ---------- */
 
 .dt-bubble {
   position: absolute;
   z-index: 10;
-  top: 34%;
   left: 50%;
-  max-width: 80%;
+  width: max-content;
+  max-width: min(80vw, 300px);
   padding: 10px;
   transform: translateX(-50%);
   border: 2px solid #fff;
   border-radius: 7px;
   background: #30234c;
   font-size: 8px;
+  line-height: 1.5;
   text-align: center;
   opacity: 0;
   visibility: hidden;
 }
-
-.dt-bubble.on {
-  opacity: 1;
-  visibility: visible;
-}
+.dt-bubble.on { opacity: 1; visibility: visible; }
 
 .dt-toast {
   position: absolute;
   z-index: 20;
   left: 50%;
   bottom: 100px;
+  width: max-content;
   max-width: 90%;
   padding: 9px;
   transform: translateX(-50%);
@@ -266,15 +371,36 @@
   border-radius: 6px;
   background: #25183f;
   font-size: 8px;
+  line-height: 1.5;
   text-align: center;
   opacity: 0;
   visibility: hidden;
 }
+.dt-toast.on { opacity: 1; visibility: visible; }
 
-.dt-toast.on {
-  opacity: 1;
-  visibility: visible;
+/* ---------- смерть ---------- */
+
+.dt-death {
+  position: absolute;
+  z-index: 12;
+  left: 8px;
+  right: 8px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 12px;
+  border: 3px solid var(--dt-red);
+  border-radius: 9px;
+  background: rgba(20, 8, 26, .95);
+  text-align: center;
 }
+.dt-death p { margin: 0; font-size: 7px; line-height: 1.8; }
+.dt-death .dt-btn { min-height: 44px; min-width: 150px; font-size: 9px; }
+.dt-gameover { color: var(--dt-red); font-size: 16px; text-shadow: 3px 3px 0 #000; animation: dt-blink 1s steps(2) infinite; }
+
+/* ---------- окна ---------- */
 
 .dt-modal {
   position: absolute;
@@ -284,9 +410,8 @@
   align-items: center;
   justify-content: center;
   padding: 15px;
-  background: rgba(9,5,20,.78);
+  background: rgba(9, 5, 20, .78);
 }
-
 .dt-box {
   width: min(100%, 620px);
   max-height: 82%;
@@ -296,33 +421,12 @@
   border-radius: 9px;
   background: #30234c;
 }
+.dt-h { margin: 0 0 12px; color: var(--dt-cyan); font-size: 12px; text-align: center; }
+.dt-p { font-size: 8px; line-height: 1.8; }
+.dt-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+.dt-row .dt-btn { min-width: 110px; min-height: 44px; font-size: 8px; flex-direction: row; }
 
-.dt-h {
-  margin-bottom: 12px;
-  color: var(--dt-cyan);
-  font-size: 12px;
-  text-align: center;
-}
-
-.dt-p {
-  font-size: 8px;
-  line-height: 1.8;
-}
-
-.dt-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.dt-skins {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
+.dt-skins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .dt-card {
   display: flex;
   min-height: 140px;
@@ -336,27 +440,93 @@
   background: #2b2046;
   font-size: 7px;
 }
+.dt-card img { width: 100%; height: 100px; object-fit: contain; image-rendering: pixelated; }
+.dt-card em { font-style: normal; color: var(--dt-gold); }
+.dt-card em.ok { color: var(--dt-green); }
+.dt-card.sel { border-color: var(--dt-gold); box-shadow: 0 0 0 2px var(--dt-gold); }
+.dt-card.lock { opacity: .8; }
 
-.dt-card img {
-  width: 100%;
-  height: 100px;
-  object-fit: contain;
-  image-rendering: pixelated;
-}
-
-.dt-task,
-.dt-set {
+.dt-task, .dt-set {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   margin: 7px 0;
   padding: 9px;
-  border: 1px solid rgba(255,255,255,.4);
+  border: 1px solid rgba(255, 255, 255, .4);
   border-radius: 5px;
-  background: rgba(255,255,255,.07);
+  background: rgba(255, 255, 255, .07);
+  font-size: 7px;
+  line-height: 1.6;
+}
+.dt-task.done { opacity: .6; border-color: var(--dt-green); }
+.dt-toggle {
+  padding: 7px 10px;
+  border: 2px solid #fff;
+  border-radius: 5px;
+  background: #268c9b;
   font-size: 7px;
 }
+.dt-toggle.off { background: #6a5a80; opacity: .85; }
+
+/* ---------- подгонка комнаты ---------- */
+
+.dt-cal {
+  position: absolute;
+  z-index: 14;
+  left: 8px;
+  right: 8px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  padding: 10px;
+  border: 2px solid #fff;
+  border-radius: 8px;
+  background: rgba(25, 15, 45, .96);
+}
+.dt-calinfo { margin-bottom: 8px; font-size: 7px; text-align: center; color: var(--dt-cyan); }
+.dt-calgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.dt-calgrid .dt-btn { min-height: 40px; font-size: 6px; flex-direction: row; }
+
+/* ---------- вкладка ИГРЫ ---------- */
+
+.dt-hub {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(10, 5, 20, .93);
+  font-family: var(--dt-font);
+  color: var(--dt-white);
+  overflow: auto;
+}
+.dt-hub, .dt-hub * { box-sizing: border-box; }
+.dt-hubbox {
+  width: min(100%, 520px);
+  padding: 16px;
+  border: 3px solid #fff;
+  border-radius: 10px;
+  background: #30234c;
+}
+.dt-hubgames { display: grid; gap: 10px; margin-top: 12px; }
+.dt-gcard {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px;
+  border: 2px solid #fff;
+  border-radius: 8px;
+  background: #493477;
+  text-align: left;
+}
+.dt-gcard:active { transform: translateY(2px); }
+.dt-gtxt { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.dt-gtxt b { font-size: 10px; color: var(--dt-gold); font-weight: normal; }
+.dt-gtxt small { font-size: 7px; line-height: 1.7; opacity: .85; }
+.dt-hubmsg { min-height: 10px; margin-top: 10px; font-size: 7px; color: var(--dt-red); text-align: center; }
+.dt-hub .dt-btn { min-height: 44px; min-width: 120px; font-size: 8px; flex-direction: row; }
 
 .dt-pill {
   position: fixed;
@@ -367,49 +537,39 @@
   border: 2px solid #fff;
   border-radius: 7px;
   background: #7046c8;
-  font-family: var(--dt-font);
   font-size: 9px;
+  box-shadow: 0 3px 0 #30204f;
 }
+
+.dt-d-game {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #7046c8;
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* ---------- маленькие экраны ---------- */
 
 @media (max-width: 390px) {
-  .dt-stage {
-    width: 34vw !important;
-    height: 34vh !important;
-    top: 53% !important;
-  }
-
-  .dt-top {
-    left: 6px;
-    right: 6px;
-    padding: 7px;
-  }
-
-  .dt-name {
-    font-size: 10px;
-  }
-
-  .dt-need {
-    font-size: 5px;
-  }
-
-  .dt-btns {
-    left: 6px;
-    right: 6px;
-    gap: 5px;
-  }
-
-  .dt-btn {
-    min-height: 54px;
-    font-size: 6px;
-  }
+  .dt-top { left: 6px; right: 6px; padding: 7px; }
+  .dt-name { font-size: 10px; }
+  .dt-need { font-size: 5px; }
+  .dt-btns { left: 6px; right: 6px; gap: 4px; }
+  .dt-btn { min-height: 54px; font-size: 5px; }
+}
+@media (max-height: 650px) {
+  .dt-btn { min-height: 48px; }
 }
 
-@media (max-height: 650px) {
-  .dt-stage {
-    height: 32vh !important;
-  }
-
-  .dt-btn {
-    min-height: 48px;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .dt-root *, .dt-root *::before { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  .dt-char.a-die { animation: none; transform: translateY(-22%) rotate(-90deg); }
 }
