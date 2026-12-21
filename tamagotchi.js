@@ -35,7 +35,7 @@ var TEXTS = {
 
 var TASK_LABEL = {
   feed: 'Покормить Dirol', wash: 'Помыть Dirol', play: 'Поиграть с Dirol',
-  sleep: 'Уложить Dirol спать', pet: 'Порадовать Dirol', drink: 'Напоить Dirol'
+  sleep: 'Уложить Dirol спать', pet: 'Порадовать Dirol', drink: 'Дать Dirol энергетик'
 };
 
 var LOW = 25, LOW_MOOD = 35; // ниже этих значений Dirol просит о помощи
@@ -48,6 +48,8 @@ var FLOOR_Y = 0.90;      // где у Dirol ноги (по высоте комн
 var CHAR_H = 0.42;       // высота Dirol (доля высоты комнаты)
 var CHAR_X = 0.50;       // положение по горизонтали
 var CHAR_ASPECT = 0.8;   // ширина рамки персонажа к высоте (не трогать)
+var CIG_X = 0.43, CIG_Y = 0.18; // где сигарета у лица (доли размера персонажа)
+var SMOKE_MS = 6500;     // сколько длится «покурить»
 
 /* ============================================================= */
 
@@ -103,6 +105,11 @@ def('hand', ['.sss.', 'sssss', 'sssss', '.sss.'], { s: '#e8b99a' });
 def('ghost', ['..wwwww..', '.wwwwwww.', 'wwwwwwwww', 'wwkkwkkww', 'wwkkwkkww', 'wwwwwwwww', 'wwwkkkwww', 'wwwwwwwww', 'ww.www.ww'],
   { w: '#e9f2ff', k: '#2a2a3a' });
 def('pad', ['.yy.', 'yyyy', 'yyyy', '.yy.'], { y: '#ffd23f' });
+def('smoke', ['.www.', 'wwwww', 'wwwww', 'wwwww', '.www.'], { w: '#d8dbe6' });
+// Картинки, которые прислал Dirol (встроены в код, отдельные файлы загружать не нужно)
+S.leaf = { u: 'data:image/png;base64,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', w: 25, h: 28 };
+S.monster = { u: 'data:image/png;base64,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', w: 19, h: 40 };
+S.cig = { u: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACEAAAAOCAYAAAChHnWMAAAC7klEQVR42rWVy2tbRxSHv3N1dS0njhTZrl9JbJeYpIprCF30kdZgLwpZdFFK7X/H/jtKtqVBUJpC9vaiUEJpIVBc2zTBrZ1KiWxdXd25ug89ThauVKdWa0KSA8PAb4b55jzmDLwBU1WKxeILmqRsVJVarUL5jy2tl37TZuQCYL8uqIigqsdAkZ7e3fLXo4c8+uk+QfkxT3YeYrebTH3yhaqq2K8C7nn5N7Q7G2OIzKH65S28/d+pPNkmqpQo7+1iGj5RFFOvuVhTBeY//lztVwWf1OM41lq1zpHrUf7lPtXtH2jUXMIwwI9C7PQgLU2R2DlmPviIyzfeBzg7EsVikZWVFdbX1/uCDw7KuFVXozjGkjRipegkihfbbO/u0Go1OZ8dJT99k4baXJubZ+69Jc7nRhl5a1I8z3uxJroHb25usrS01NfjdrtNGLa0VK6Qu5Cj0+4Qhk2MCUmSOlEY0CGFc+EK9vA1Cgs3SQ2NsfjplwwMZQEk7QzQaib/1NNZkUiShCRJaDQiFQRjfHK5PL5vCIKAOI4RsYiiEBHBTts0Gg3GR0aw003enrsh/VNYBFYQEURVWV1d7T2parWK7VhqWw7Vag3LSpG2HYwxqEIYNei0OxhjyGazuO4R4xMT+HVD3a9x69aHOI4jx0AB9FSkT14GwO4Knu+r53q4rsfWrz9z+/ZnWFYa3/dIkiatZpswDMkMZrh4MUeSxAyP5Lg0PU7GyUgmkzmVupPPth+8p+9u7+rh4SGOk8GYgEuXr/Ddt3e5fv0qs1ffAaBSqdBpw+TkBGlngLGxUcnns6cO3djY6FtLZ5m183hHvr93j+qzI1rNFvsH+5gg4Fm5RBwHQIeFhXlmZmfl3YWCFApzMjycQ0RYW1tDVXtjeXn5OMcvcQEAefq0pHe+ukN2KM/41CQzs9OcOzeIWymzuLwoIgP/yqXSjfDLwv63AT148KN+8/Vd3dv7U7tenewT/ZrVG/lw+gG62n+tvy57DrwDmXnF0uFQAAAAAElFTkSuQmCC', w: 33, h: 14 };
 
 function img(n, scale, cls) {
   var i = new Image();
@@ -239,9 +246,9 @@ NEEDS.forEach(function (n) {
 });
 
 var btnBox = q('.dt-btns');
-[['feed', 'FEED', 'burger', 'b1'], ['drink', 'DRINK', 'glass', 'b5'], ['sleep', 'SLEEP', 'moon', 'b2'], ['wash', 'WASH', 'foam', 'b3'], ['play', 'PLAY', 'phone', 'b4']].forEach(function (b) {
+[['feed', 'FEED', 'burger', 'b1'], ['drink', 'DRINK', 'monster', 'b5'], ['sleep', 'SLEEP', 'moon', 'b2'], ['wash', 'WASH', 'foam', 'b3'], ['play', 'PLAY', 'phone', 'b4'], ['smoke', 'SMOKE', 'leaf', 'b6']].forEach(function (b) {
   var x = el('button', 'dt-btn dt-px ' + b[3]); x.type = 'button';
-  x.appendChild(img(b[2], 3)); x.appendChild(document.createTextNode(b[1]));
+  x.appendChild(img(b[2], b[2] === 'monster' ? .7 : (b[2] === 'leaf' ? .9 : 3))); x.appendChild(document.createTextNode(b[1]));
   x.addEventListener('click', function () { act(b[0]); });
   btnBox.appendChild(x);
 });
@@ -380,6 +387,7 @@ function deadCount() {
 }
 
 function die(anim) {
+  stopSmoke();
   dead = true; root.classList.add('is-dead');
   bubble.classList.remove('on');
   clearInterval(zzzT); sleepUntil = 0;
@@ -470,8 +478,8 @@ function applyBase() {
   // значок настроения над головой
   if (moodIcon) { moodIcon.remove(); moodIcon = null; }
   if (!trans && !sleeping) {
-    var map = { hungry: 'burger', thirsty: 'drop', dirty: 'fly', happy: 'heart' };
-    if (map[m]) moodIcon = addFx(map[m], .5, -.05, 'dt-blinkfx', 0, .8);
+    var map = { hungry: 'burger', thirsty: 'monster', dirty: 'fly', happy: 'heart' };
+    if (map[m]) moodIcon = addFx(map[m], .5, -.05, 'dt-blinkfx', 0, m === 'thirsty' ? .2 : .8);
     else if (m === 'sleepy' || m === 'bored' || m === 'angry') {
       moodIcon = el('div', 'dt-px dt-blinkfx', m === 'sleepy' ? 'Zz' : (m === 'bored' ? '...' : '!!'));
       moodIcon.style.cssText = 'position:absolute;font-size:' + (unit() * 3) + 'px;color:' + (m === 'angry' ? '#ff3b5c' : '#cfe0ff') + ';left:' + (0.8 / 1.6 * 100) + '%;top:2%;margin-left:-14px';
@@ -514,7 +522,7 @@ function aFeed(done) {
 }
 
 function aDrink(done) {
-  var g = addFx('glass', .95, .5, '', 0, 1.2);
+  var g = addFx('monster', .95, .5, '', 0, .22);
   g.style.transition = reduce ? 'none' : 'left .6s steps(6), top .6s steps(6)';
   setTimeout(function () { place(g, MOUTH[0] + .04, MOUTH[1] + .03); }, 30);
   transient('a-drink', 2400, done);
@@ -539,6 +547,27 @@ function aPlay(done) {
     [ph, hl, hr].forEach(function (x) { x.remove(); });
     if (done) done();
   });
+}
+
+var smoking = false, smokeH = null;
+function stopSmoke() {
+  if (!smokeH) return;
+  clearInterval(smokeH.puff); clearInterval(smokeH.exhale);
+  smokeH.cig.remove(); smokeH = null; smoking = false;
+}
+function aSmoke() {
+  if (smoking || trans) return;
+  if (Date.now() < sleepUntil) { toast('Dirol спит'); return; }
+  smoking = true; sfx('click');
+  var cig = addFx('cig', CIG_X, CIG_Y, '', 0, .2);
+  var puff = setInterval(function () {
+    addFx('smoke', CIG_X - .10 + rnd(-.02, .02), CIG_Y + .03, 'dt-smoke', 1900, rnd(.3, .45));
+  }, 330);
+  var exhale = setInterval(function () {
+    for (var i = 0; i < 3; i++) setTimeout(function () { addFx('smoke', .5 + rnd(-.04, .04), .13, 'dt-smoke', 1900, rnd(.45, .65)); }, i * 120);
+  }, 2200);
+  smokeH = { cig: cig, puff: puff, exhale: exhale };
+  transient('a-smoke', SMOKE_MS, stopSmoke);
 }
 
 function aTouch() {
@@ -631,6 +660,8 @@ function render() {
 async function act(a) {
   if (busy || !st) return;
   if (dead) { toast('Dirol умер. Нажми ВОСКРЕСИТЬ'); return; }
+  if (smoking) { toast('Dirol курит...'); return; }
+  if (a === 'smoke') { aSmoke(); return; } // только анимация, значения и вишенки не меняются
   busy = true;
   sfx('click');
   try {
@@ -941,6 +972,5 @@ if (location.hash === '#tama') openGame();
 else if (location.hash === '#games') openHub();
 
 window.DirolTama = { open: openGame, close: closeGame, games: openHub };
-
 
 })();
