@@ -48,7 +48,12 @@ var FLOOR_Y = 0.90;      // где у Dirol ноги (по высоте комн
 var CHAR_H = 0.42;       // высота Dirol (доля высоты комнаты)
 var CHAR_X = 0.50;       // положение по горизонтали
 var CHAR_ASPECT = 0.8;   // ширина рамки персонажа к высоте (не трогать)
-var CIG_X = 0.43, CIG_Y = 0.18; // где сигарета у лица (доли размера персонажа)
+// Лицо Dirol в долях размера персонажа (0 - левый/верхний край, 1 - правый/нижний)
+var MOUTH_X = 0.405, MOUTH_Y = 0.195; // где у него рот
+var HEAD_X = 0.40;                    // середина головы
+var CIG_LEN = 0.12;                   // длина сигареты (доля ширины персонажа)
+var CIG_X = MOUTH_X - 0.045, CIG_Y = MOUTH_Y + 0.015; // центр сигареты: фильтр во рту, кончик смотрит влево-вниз
+var CIG_HAND = true;                  // true - рука держит сигарету
 var SMOKE_MS = 6500;     // сколько длится «покурить»
 
 /* ============================================================= */
@@ -393,7 +398,7 @@ function die(anim) {
   clearInterval(zzzT); sleepUntil = 0;
   function finish() {
     if (!dead || deathEl) return;
-    ghostEl = addFx('ghost', .5, -.02, 'dt-ghost', 0, 1.4);
+    ghostEl = addFx('ghost', HEAD_X, -.02, 'dt-ghost', 0, 1.4);
     deathEl = el('div', 'dt-death');
     deathEl.appendChild(el('div', 'dt-gameover dt-px', 'GAME OVER'));
     deathEl.appendChild(el('p', 'dt-px', 'Dirol умер: два значения упали до нуля.'));
@@ -479,7 +484,7 @@ function applyBase() {
   if (moodIcon) { moodIcon.remove(); moodIcon = null; }
   if (!trans && !sleeping) {
     var map = { hungry: 'burger', thirsty: 'monster', dirty: 'fly', happy: 'heart' };
-    if (map[m]) moodIcon = addFx(map[m], .5, -.05, 'dt-blinkfx', 0, m === 'thirsty' ? .2 : .8);
+    if (map[m]) moodIcon = addFx(map[m], HEAD_X, -.05, 'dt-blinkfx', 0, m === 'thirsty' ? .2 : .8);
     else if (m === 'sleepy' || m === 'bored' || m === 'angry') {
       moodIcon = el('div', 'dt-px dt-blinkfx', m === 'sleepy' ? 'Zz' : (m === 'bored' ? '...' : '!!'));
       moodIcon.style.cssText = 'position:absolute;font-size:' + (unit() * 3) + 'px;color:' + (m === 'angry' ? '#ff3b5c' : '#cfe0ff') + ';left:' + (0.8 / 1.6 * 100) + '%;top:2%;margin-left:-14px';
@@ -511,7 +516,7 @@ setInterval(function () { // разные idle, чтобы не повторят
 
 /* ---------- анимации действий ---------- */
 
-var MOUTH = [.5, .17];
+var MOUTH = [MOUTH_X, MOUTH_Y];
 
 function aFeed(done) {
   var b = addFx('burger', .95, .55, '', 0, 1.1);
@@ -550,23 +555,50 @@ function aPlay(done) {
 }
 
 var smoking = false, smokeH = null;
+
+// картинка заданной ширины в пикселях (высота считается сама)
+function imgW(n, wpx) {
+  var i = img(n, 1);
+  i.style.width = wpx + 'px'; i.style.height = (S[n].h * wpx / S[n].w) + 'px';
+  return i;
+}
+function addFxW(n, xc, yc, cls, ms, wpx) {
+  var e = imgW(n, wpx);
+  if (cls) e.className += ' ' + cls;
+  place(e, xc, yc); fx.appendChild(e);
+  if (ms) setTimeout(function () { if (e.parentNode) e.remove(); }, ms);
+  return e;
+}
+
 function stopSmoke() {
   if (!smokeH) return;
   clearInterval(smokeH.puff); clearInterval(smokeH.exhale);
-  smokeH.cig.remove(); smokeH = null; smoking = false;
+  smokeH.parts.forEach(function (x) { x.remove(); });
+  smokeH = null; smoking = false;
 }
+
 function aSmoke() {
   if (smoking || trans) return;
   if (Date.now() < sleepUntil) { toast('Dirol спит'); return; }
   smoking = true; sfx('click');
-  var cig = addFx('cig', CIG_X, CIG_Y, '', 0, .2);
+  var cw = stage.clientWidth / 1.6; // ширина персонажа в пикселях
+  // сигарета и рука лежат ВНУТРИ персонажа, поэтому двигаются вместе с ним
+  var parts = [];
+  function hold(n, wpx, xc, yc) {
+    var e = imgW(n, wpx); e.className += ' dt-cig';
+    e.style.left = (xc * 100) + '%'; e.style.top = (yc * 100) + '%';
+    charEl.appendChild(e); parts.push(e);
+  }
+  hold('cig', cw * CIG_LEN, CIG_X, CIG_Y);
+  if (CIG_HAND) hold('hand', cw * 0.05, CIG_X - .012, CIG_Y + .012);
+  var tipX = CIG_X - CIG_LEN * 0.5, tipY = CIG_Y + .004;
   var puff = setInterval(function () {
-    addFx('smoke', CIG_X - .10 + rnd(-.02, .02), CIG_Y + .03, 'dt-smoke', 1900, rnd(.3, .45));
+    addFxW('smoke', tipX + rnd(-.01, .01), tipY, 'dt-smoke', 1900, cw * rnd(.03, .05));
   }, 330);
   var exhale = setInterval(function () {
-    for (var i = 0; i < 3; i++) setTimeout(function () { addFx('smoke', .5 + rnd(-.04, .04), .13, 'dt-smoke', 1900, rnd(.45, .65)); }, i * 120);
+    for (var i = 0; i < 3; i++) setTimeout(function () { addFxW('smoke', MOUTH_X + rnd(-.03, .01), MOUTH_Y + .01, 'dt-smoke', 1900, cw * rnd(.05, .07)); }, i * 120);
   }, 2200);
-  smokeH = { cig: cig, puff: puff, exhale: exhale };
+  smokeH = { puff: puff, exhale: exhale, parts: parts };
   transient('a-smoke', SMOKE_MS, stopSmoke);
 }
 
